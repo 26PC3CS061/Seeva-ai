@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seeva — Healthcare guidance in your own language</title>
+<meta name="description" content="Free, private healthcare guidance in English, Telugu, Hindi and Tamil: symptom checker, medicine reminders, health records, emergency help. Works offline.">
+<meta name="theme-color" content="#1B59D8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B6B8A'/%3E%3Cpath d='M16 8v16M8 16h16' stroke='white' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Seeva design system — clinical, neutral, restrained. Tokens → base → layout → components → pages. */
+:root{
+  --bg:#F5F8FD;--sf:#FFFFFF;--sf2:#EEF2F8;--tx:#0F1B33;--tx2:#33415C;--mu:#64718A;--bd:#E1E7F0;--bd2:#CBD5E4;
+  --pr:#1B59D8;--pr-h:#1449B5;--pr-t:#EAF1FD;--pr-d:#0B1F4B;
+  --dg:#B42318;--dg-h:#912018;--dg-t:#FEF3F2;--ok:#067647;--ok-t:#ECFDF3;--wn:#B54708;--wn-t:#FFFAEB;
+  --r:10px;--rs:8px;--sh:0 1px 2px rgba(16,24,40,.05);--sh2:0 8px 24px rgba(16,24,40,.12);
+  --font:"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans","Noto Sans Telugu","Noto Sans Devanagari","Noto Sans Tamil",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0B1220;--sf:#111A2E;--sf2:#18233B;--tx:#EEF2FA;--tx2:#C9D3E6;--mu:#93A1BD;--bd:#22304D;--bd2:#33456B;--pr:#6FA0FF;--pr-h:#9BBBFF;--pr-t:#14264A;--pr-d:#060E24;--dg:#F97066;--dg-t:#3A1B19;--ok:#47CD89;--ok-t:#10301F;--wn:#FDB022;--wn-t:#3A2A0C;--sh2:0 8px 24px rgba(0,0,0,.5)}}
+:root[data-theme=dark]{--bg:#0B1220;--sf:#111A2E;--sf2:#18233B;--tx:#EEF2FA;--tx2:#C9D3E6;--mu:#93A1BD;--bd:#22304D;--bd2:#33456B;--pr:#6FA0FF;--pr-h:#9BBBFF;--pr-t:#14264A;--pr-d:#060E24;--dg:#F97066;--dg-t:#3A1B19;--ok:#47CD89;--ok-t:#10301F;--wn:#FDB022;--wn-t:#3A2A0C;--sh2:0 8px 24px rgba(0,0,0,.5)}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font:15px/1.5 var(--font);background:var(--bg);color:var(--tx);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1{font-size:1.5rem;font-weight:650;letter-spacing:-.01em;line-height:1.25}h2{font-size:1.25rem;font-weight:650;line-height:1.3}h3{font-size:.95rem;font-weight:600}
+.muted,small{color:var(--mu)}small{font-size:.8rem}b{font-weight:600}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes dots{0%,80%,100%{opacity:.3}40%{opacity:1}}
+/* ---- App bar ---- */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 16px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.logo{display:flex;align-items:center;gap:10px;min-width:0}.mark{width:32px;height:32px;border-radius:8px;background:var(--pr);color:#fff;display:grid;place-items:center}.mark .ic{width:18px;height:18px;stroke-width:2.25}
+.logo b{font-size:1.1rem;letter-spacing:-.01em}.logo small{display:none;padding-left:12px;border-left:1px solid var(--bd);line-height:1.2}
+.tools{display:flex;align-items:center;gap:8px}.tools select{width:auto;max-width:150px;height:38px;padding:0 30px 0 12px;margin:0}
+.icon-btn{width:38px;height:38px;padding:0;display:inline-grid;place-items:center;margin:0}
+/* ---- Shell / nav ---- */
+.shell{display:grid;grid-template-columns:1fr;max-width:1240px;margin:0 auto}main{min-width:0;padding:20px 16px 96px}
+.side{display:none}.bnav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);background:var(--sf);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.bn{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:6px 2px;border:0;background:none;color:var(--mu);font:inherit;font-size:.7rem;font-weight:500;cursor:pointer;border-radius:var(--rs)}.bn.on{color:var(--pr)}.bn.sosb{color:var(--dg)}
+.nt{font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:18px 12px 6px}
+.ni{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 12px;border:0;border-left:2px solid transparent;border-radius:0 var(--rs) var(--rs) 0;background:none;color:var(--tx2);font:inherit;font-size:.9rem;cursor:pointer}.ni .ic{width:18px;height:18px;color:var(--mu)}.ni:hover{background:var(--sf2)}.ni.on{background:var(--pr-t);border-left-color:var(--pr);color:var(--pr);font-weight:600}.ni.on .ic{color:var(--pr)}.ni.sosn,.ni.sosn .ic{color:var(--dg)}
+@media(min-width:900px){.shell{grid-template-columns:264px 1fr}.side{display:block;position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:12px 12px 24px 0;border-right:1px solid var(--bd)}.bnav{display:none}main{padding:28px 32px 48px}.logo small{display:block}.top{padding:0 max(16px,calc((100vw - 1240px)/2 + 16px))}}
+/* ---- Controls ---- */
+select,input,textarea{width:100%;height:42px;padding:0 12px;border:1px solid var(--bd2);border-radius:var(--rs);background:var(--sf);color:var(--tx);font:inherit;margin:6px 0;transition:border-color .15s,box-shadow .15s}textarea{height:auto;padding:10px 12px;resize:vertical}
+select:focus,input:focus,textarea:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 3px var(--pr-t)}input::placeholder,textarea::placeholder{color:var(--mu)}
+label{display:block;margin-top:10px;font-size:.85rem;font-weight:500;color:var(--tx2)}input[type=checkbox]{width:auto;height:auto;margin-right:8px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;margin:4px 8px 4px 0;border:1px solid var(--bd2);border-radius:var(--rs);background:var(--sf);color:var(--tx);font:inherit;font-size:.9rem;font-weight:500;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover,.btn:hover{background:var(--sf2)}button:focus-visible,.btn:focus-visible,.tile:focus-visible{outline:2px solid var(--pr);outline-offset:2px}button:disabled{opacity:.55;cursor:not-allowed}
+.pri{background:var(--pr);border-color:var(--pr);color:#fff}.pri:hover{background:var(--pr-h);border-color:var(--pr-h)}
+.sos{background:var(--dg);border-color:var(--dg);color:#fff;font-weight:600}.sos:hover{background:var(--dg-h);border-color:var(--dg-h)}
+button.ld::after{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+/* ---- Surfaces ---- */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px;margin:12px 0;box-shadow:var(--sh)}
+.card.u0,.card.s1{background:var(--ok-t);border-color:transparent}.card.u1,.card.s0{background:var(--wn-t);border-color:transparent}.card.u2,.card.s2{background:var(--dg-t);border-color:transparent}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px}.item .ic{width:18px;height:18px}.item button{width:36px;height:36px;padding:0;margin:0 0 0 6px}.dn{opacity:.55}.dn b{text-decoration:line-through}
+.row{display:flex;gap:8px;align-items:center}.row button{margin:0}.row input,.row textarea{flex:1;min-width:0;width:auto;margin:0}.row .icon-only{width:42px;padding:0}
+.bar{height:8px;background:var(--sf2);border-radius:4px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--pr);border-radius:4px;transition:width .4s}
+details{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rs);padding:12px 14px;margin:10px 0}summary{font-weight:500;cursor:pointer}ul{padding-left:20px}li{margin:6px 0}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 12px;margin:12px 0;border:1px dashed var(--bd2);border-radius:var(--r);color:var(--mu);text-align:center}.empty .ic{width:28px;height:28px}
+.note{display:flex;gap:10px;align-items:flex-start;font-size:.85rem;color:var(--tx2);background:var(--sf2);border-radius:var(--rs);padding:10px 12px;margin:10px 0}.note .ic{width:16px;height:16px;margin-top:2px;color:var(--mu)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap}.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.pill.ok{background:var(--ok-t);color:var(--ok)}.pill.wn{background:var(--wn-t);color:var(--wn)}.pill.no{background:var(--sf2);color:var(--mu)}
+/* ---- Page header ---- */
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:16px}.ph .bk{width:38px;height:38px;padding:0;margin:0}.ib{width:40px;height:40px;border-radius:var(--rs);display:grid;place-items:center;background:var(--pr-t);color:var(--pr)}.ph h2{line-height:1.25}.ph small{display:block}
+.enter>*{animation:fade .25s both}
+/* ---- Home ---- */
+.hd{margin-bottom:18px}.hd p{margin-top:2px}
+.alert{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--bd);border-left:3px solid var(--dg);border-radius:var(--r);background:var(--sf);margin-bottom:14px}.alert .ic{color:var(--dg);width:22px;height:22px}.alert span{flex:1;font-size:.9rem;color:var(--tx2)}.alert button{margin:0;height:36px;flex:none}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.kpi{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;height:auto;padding:12px 14px;margin:0;text-align:left;border-radius:var(--r);box-shadow:var(--sh);min-width:0}.kpi small{display:flex;align-items:center;gap:6px;font-weight:500}.kpi small .ic{width:15px;height:15px}.kpi b{font-size:1.4rem;line-height:1.2;font-weight:650}.kpi em{font-style:normal;font-size:.75rem;color:var(--mu);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search{position:relative;margin-bottom:6px}.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mu);width:18px;height:18px}.search input{padding-left:40px;margin:0}
+.cat h3{margin:22px 0 10px;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.grid,.tiles{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:640px){.grid,.tiles{grid-template-columns:repeat(2,1fr)}}@media(min-width:1100px){.grid,.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{display:flex;align-items:center;gap:12px;height:56px;margin:0;padding:0 12px;text-align:left;font-weight:500;color:var(--tx);border-radius:var(--rs);box-shadow:var(--sh)}.tile .ii{width:32px;height:32px;border-radius:var(--rs);display:grid;place-items:center;background:var(--pr-t);color:var(--pr)}.tile .ii .ic{width:18px;height:18px}.tile span.t{flex:1;line-height:1.3}.tile .go{width:16px;height:16px;color:var(--mu)}.tile.pri{background:var(--pr-t);color:var(--pr);border-color:var(--pr)}
+/* ---- Chat ---- */
+.chat{height:min(56vh,460px);overflow-y:auto;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.m{max-width:82%;padding:9px 13px;border-radius:10px 10px 10px 2px;background:var(--sf2);white-space:pre-wrap}.m.u{align-self:flex-end;border-radius:10px 10px 2px 10px;background:var(--pr);color:#fff}
+.dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--mu);animation:dots 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.stats .card{margin:0;font-size:1.3rem;font-weight:650}.stats .card b{display:block;color:var(--mu);font-size:.78rem;font-weight:500;margin-bottom:2px}
+.mood{width:48px;height:48px;padding:0}.mood .ic{width:24px;height:24px}.mh{display:flex;gap:4px;margin-top:10px}.mh .ic{color:var(--pr)}
+/* ---- Settings ---- */
+.sbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.step{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.sn{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--pr);color:#fff;font-size:.75rem;font-weight:600}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.pc{display:flex;justify-content:flex-start;margin:0;height:44px;padding:0 12px;font-size:.85rem}.pc.on{border-color:var(--pr);background:var(--pr-t);color:var(--pr);font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.opt{flex-direction:column;gap:4px;height:auto;margin:0;padding:12px 6px;font-size:.8rem}.opt.on{border-color:var(--pr);background:var(--pr-t);color:var(--pr)}.gone{display:none}
+.pw{display:flex;gap:8px;align-items:center}.pw input{flex:1;margin:6px 0}.pw button{margin:0;flex:none}
+/* ---- Modal / toast / footer ---- */
+.modal{position:fixed;inset:0;background:rgba(16,24,40,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:30}.modal .card{max-width:400px;width:100%;margin:0;box-shadow:var(--sh2);animation:fade .2s both}#al h2{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:92vw;background:#101828;color:#fff;padding:11px 18px;border-radius:var(--rs);z-index:40;font-size:.9rem;box-shadow:var(--sh2);animation:fade .2s both}@media(min-width:900px){#toast{bottom:28px}}
+footer{padding:28px 8px 0;font-size:.78rem;color:var(--mu);text-align:center}
+/* ---- Sign in ---- */
+.auth{position:fixed;inset:0;z-index:25;display:grid;grid-template-columns:1fr;background:var(--bg);overflow:auto}
+.aside{display:none;flex-direction:column;justify-content:space-between;padding:40px 48px;background:var(--pr-d);color:#fff}.aside .mark{background:rgba(255,255,255,.14)}.aside h2{font-size:1.9rem;font-weight:650;line-height:1.25;max-width:20ch;margin:0 0 20px}.aside p{display:flex;gap:10px;align-items:flex-start;color:rgba(255,255,255,.82);font-size:.92rem;margin:10px 0}.aside p .ic{width:18px;height:18px;margin-top:2px;flex:none}.aside .logo b{color:#fff}
+.formwrap{display:flex;align-items:center;justify-content:center;padding:24px 16px}.ac{width:100%;max-width:400px;margin:0;border:0;box-shadow:none;background:transparent;padding:0}.ac .mobile-logo{display:flex;align-items:center;gap:10px;margin-bottom:24px}.ac h1{margin-bottom:4px}.ac .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:18px 0 4px;padding:4px;background:var(--sf2);border-radius:var(--rs)}.ac .seg button{margin:0;border:0;background:transparent;height:34px}.ac .seg .pri{background:var(--sf);color:var(--tx);box-shadow:var(--sh);font-weight:600}
+.ac select{margin-bottom:0}.ac .aerr{color:var(--dg);min-height:1.4em;font-size:.85rem;margin:8px 0}.ac .priv{display:flex;gap:8px;font-size:.8rem;margin-top:18px}.ac .priv .ic{width:15px;height:15px;margin-top:2px}.ac>button,.ac>small{display:flex;width:100%;margin:8px 0 0}.ac small{justify-content:center}
+@media(min-width:900px){.auth{grid-template-columns:minmax(380px,44%) 1fr}.aside{display:flex}.ac .mobile-logo{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.tools #gear{display:none}@media(min-width:900px){.tools #gear{display:inline-grid}}
+.ni{justify-content:flex-start;height:auto;min-height:38px;margin:1px 0}
+.ghost{border-color:transparent;background:none;color:var(--tx2)}.ghost:hover{background:var(--sf2)}
+</style>
+<style>
+/* Public website. Every selector is prefixed lp- . Colors are explicit (no color-mix) for older phone browsers. */
+.auth.site{display:block;background:var(--bg);scroll-behavior:smooth}
+.lp{--c1:#1B59D8;--t1:#EAF1FD;--c2:#DC2626;--t2:#FDECEC;--c3:#D97706;--t3:#FEF3E2;--c4:#059669;--t4:#E3F6EE;--c5:#7C3AED;--t5:#F0EAFD;--c6:#0891B2;--t6:#E2F5F9;font-family:var(--font)}
+.lp-wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.lp-skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 14px;border-radius:8px;z-index:30;color:#000}.lp-skip:focus{left:8px}
+.lp-util{background:var(--pr-d);color:#fff;font-size:.82rem}.lp-util .lp-wrap{display:flex;justify-content:space-between;align-items:center;height:40px;gap:12px}
+.lp-util a{display:flex;align-items:center;gap:8px;color:#fff;font-weight:600;text-decoration:none}.lp-util .ic{width:15px;height:15px}
+.lp-util select{width:auto;height:28px;margin:0;padding:0 24px 0 8px;font-size:.8rem;background-color:transparent;color:#fff;border-color:rgba(255,255,255,.4)}.lp-util select option{color:#101828}
+.lp-nav{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid var(--bd);box-shadow:0 1px 0 rgba(15,27,51,.03)}
+.lp-nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}.lp-nav .logo{cursor:pointer}.lp-nav .logo b{color:#0F1B33;font-size:1.25rem}
+.lp-links{display:none;gap:6px}.lp-links button{height:40px;margin:0;border:0;background:none;color:#33415C;font-weight:600;padding:0 14px;border-radius:8px;box-shadow:none}.lp-links button:hover{background:var(--pr-t);color:var(--pr)}.lp-links button.on{color:var(--pr);background:var(--pr-t)}
+.lp-act{display:flex;gap:8px;align-items:center}.lp-act button{margin:0;height:42px}.lp-act .ghost{display:none;color:#0F1B33;font-weight:600}
+@media(min-width:960px){.lp-links{display:flex}.lp-act .ghost{display:inline-flex}}
+.lp-mnav{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;background:#fff;border-bottom:1px solid var(--bd)}.lp-mnav button{flex:none;height:34px;margin:0;padding:0 14px;border-radius:999px;font-size:.85rem}.lp-mnav button.on{background:var(--pr);border-color:var(--pr);color:#fff}@media(min-width:960px){.lp-mnav{display:none}}
+/* hero */
+.lp-hero{background:linear-gradient(135deg,#0B1F4B 0%,#12378F 52%,#1B59D8 100%);color:#fff;padding:48px 0 96px;position:relative;overflow:hidden}
+.lp-hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1.2px,transparent 1.2px);background-size:26px 26px;-webkit-mask-image:linear-gradient(90deg,transparent 40%,#000);mask-image:linear-gradient(90deg,transparent 40%,#000)}
+.lp-hg{position:relative;display:grid;gap:40px;align-items:center}@media(min-width:960px){.lp-hg{grid-template-columns:1.02fr .98fr;gap:56px}.lp-hero{padding:76px 0 120px}}
+.lp-h1{font-size:clamp(2.2rem,5.4vw,3.7rem);font-weight:800;line-height:1.06;letter-spacing:-.03em;margin:0 0 18px}.lp-h1 em{font-style:normal;color:#7FE0D4}
+.lp-sub{font-size:1.12rem;color:rgba(255,255,255,.86);max-width:50ch;line-height:1.65}
+.lp-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.lp-btns button{height:50px;padding:0 26px;margin:0;font-size:.98rem;font-weight:600}.lp-btns .w{background:#fff;color:#12378F;border-color:#fff}.lp-btns .w:hover{background:#EAF1FD}.lp-btns .o{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}.lp-btns .o:hover{background:rgba(255,255,255,.12)}
+.lp-trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;color:rgba(255,255,255,.88);font-size:.9rem}.lp-trust span{display:flex;align-items:center;gap:6px}.lp-trust .ic{width:17px;height:17px;color:#7FE0D4}
+.lp-art{position:relative;min-height:430px;display:grid;place-items:center}
+.lp-orb{position:absolute;border-radius:50%}.lp-orb.a{width:380px;height:380px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.22),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18)}.lp-orb.b{width:130px;height:130px;right:6%;top:2%;background:#14B8A6;opacity:.9}.lp-orb.c{width:70px;height:70px;left:4%;bottom:8%;background:#F59E0B}
+.lp-phone{position:relative;z-index:1;width:262px;border:8px solid #0A1530;border-radius:38px;background:#F5F8FD;overflow:hidden;transform:rotate(-3deg);box-shadow:0 40px 70px -20px rgba(0,0,0,.55)}
+.lp-ph-top{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#fff;border-bottom:1px solid #E1E7F0;font-weight:700;font-size:.9rem;color:#0F1B33}.lp-ph-top .mark{width:24px;height:24px;border-radius:6px}.lp-ph-top .mark .ic{width:14px;height:14px}
+.lp-ph-b{padding:14px;display:grid;gap:9px;color:#0F1B33}.lp-ph-b h4{font-size:1rem;font-weight:700}
+.lp-mr{display:flex;align-items:center;gap:10px;padding:10px;background:#fff;border:1px solid #E1E7F0;border-radius:10px;font-size:.78rem}.lp-mr .ii{width:30px;height:30px;flex:none;border-radius:8px;display:grid;place-items:center;background:#EAF1FD;color:#1B59D8}.lp-mr .ii .ic{width:16px;height:16px}.lp-mr b{display:block;font-size:.8rem;line-height:1.25}.lp-mr small{display:block;font-size:.7rem;line-height:1.25;color:#64718A}.lp-mr.al{border-left:3px solid #DC2626}.lp-mr.al .ii{background:#FDECEC;color:#DC2626}
+.lp-ph-nav{display:flex;justify-content:space-around;padding:10px 6px;background:#fff;border-top:1px solid #E1E7F0;color:#64718A}.lp-ph-nav .ic{width:18px;height:18px}.lp-ph-nav .on{color:#1B59D8}
+.lp-fl{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;padding:11px 14px;background:#fff;color:#0F1B33;border-radius:14px;box-shadow:0 18px 36px -10px rgba(0,0,0,.4);font-size:.82rem;font-weight:600}.lp-fl .ii{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}.lp-fl small{display:block;font-weight:500;color:#64718A}
+.lp-fl.f1{left:-2%;top:14%}.lp-fl.f1 .ii{background:#E3F6EE;color:#059669}.lp-fl.f2{right:-2%;bottom:16%}.lp-fl.f2 .ii{background:#F0EAFD;color:#7C3AED}.lp-fl.f3{left:6%;bottom:2%}.lp-fl.f3 .ii{background:#FEF3E2;color:#D97706}@media(max-width:700px){.lp-fl{display:none}.lp-orb.a{width:300px;height:300px}}
+/* search card */
+.lp-sc{position:relative;z-index:3;margin-top:-64px;background:#fff;border:1px solid var(--bd);border-radius:18px;box-shadow:0 24px 50px -18px rgba(15,27,51,.28);padding:22px}
+.lp-sc h2{font-size:1.15rem;font-weight:700;margin-bottom:12px;color:#0F1B33}
+.lp-search{display:flex;gap:10px}.lp-search input{flex:1;min-width:0;height:52px;margin:0;font-size:1rem;border-radius:12px}.lp-search button{height:52px;margin:0;padding:0 26px;font-weight:600}
+.lp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.lp-chips button{height:34px;margin:0;padding:0 14px;border-radius:999px;font-size:.85rem;background:#F5F8FD}.lp-chips button:hover{border-color:var(--pr);color:var(--pr)}
+.lp-qr{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px;padding-top:18px;border-top:1px solid var(--bd)}@media(min-width:800px){.lp-qr{grid-template-columns:repeat(4,1fr)}}
+.lp-qb{display:flex;align-items:center;gap:10px;height:auto;padding:12px;margin:0;text-align:left;font-weight:600;font-size:.88rem;border-radius:12px;line-height:1.3}.lp-qb .ii{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}.lp-qb .ii .ic{width:20px;height:20px}
+/* sections */
+.lp-sec{padding:80px 0}.lp-sec.alt{background:#fff}.lp-eb{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pr);margin-bottom:10px}
+.lp-h2{font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:12px;color:var(--tx)}.lp-lead{color:var(--mu);max-width:60ch;margin-bottom:36px;font-size:1.02rem}
+.lp-g3{display:grid;gap:18px}@media(min-width:640px){.lp-g3{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.lp-g3{grid-template-columns:repeat(3,1fr)}}
+.lp-svc{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:6px;transition:box-shadow .2s,transform .2s}.lp-svc:hover{box-shadow:0 20px 40px -18px rgba(15,27,51,.25);transform:translateY(-3px)}
+.lp-ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;margin-bottom:12px}.lp-ico .ic{width:26px;height:26px}.lp-svc h3{font-size:1.1rem;font-weight:700}.lp-svc p{color:var(--mu);font-size:.93rem;flex:1}.lp-svc button{align-self:flex-start;margin:12px 0 0;padding:0;height:auto;border:0;background:none;color:var(--pr);font-weight:700;box-shadow:none}.lp-svc button:hover{background:none;text-decoration:underline}
+.lp-spot{display:grid;gap:36px;align-items:center}@media(min-width:900px){.lp-spot{grid-template-columns:1fr 1fr;gap:72px}.lp-spot.rev>.lp-vis{order:2}}
+.lp-spot p.d{color:var(--mu);font-size:1.05rem;margin-bottom:22px;max-width:48ch}.lp-spot button{height:46px;margin:0;padding:0 24px}
+.lp-vis{position:relative;border-radius:24px;padding:36px 28px;min-height:300px;display:grid;place-items:center}
+.lp-ui{background:#fff;border-radius:16px;box-shadow:0 20px 44px -16px rgba(15,27,51,.3);padding:18px;width:100%;max-width:340px;color:#0F1B33}.lp-ui h5{font-size:.9rem;font-weight:700;margin-bottom:12px}
+.lp-lab{display:grid;gap:12px}.lp-lab div{font-size:.82rem}.lp-lab b{display:flex;justify-content:space-between;font-weight:600;margin-bottom:5px}.lp-lab i{display:block;height:8px;border-radius:4px;background:#E1E7F0;position:relative}.lp-lab i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:4px;background:var(--c)}.lp-tag{padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:700}
+.lp-rem{display:grid;gap:10px}.lp-rem div{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #E1E7F0;border-radius:10px;font-size:.84rem;font-weight:600}.lp-rem span.k{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#E3F6EE;color:#059669;flex:none}.lp-rem span.k .ic{width:13px;height:13px;stroke-width:3}.lp-rem span.k.o{background:#fff;border:2px solid #CBD5E4}.lp-rem small{margin-left:auto;color:#64718A;font-weight:500}
+.lp-bub{display:grid;gap:12px;width:100%;max-width:340px}.lp-bub span{padding:14px 20px;border-radius:20px 20px 20px 4px;font-size:1.25rem;font-weight:700;color:#fff;width:max-content;box-shadow:0 14px 28px -12px rgba(15,27,51,.45)}.lp-bub span:nth-child(2){margin-left:36px;background:#1B59D8}.lp-bub span:nth-child(3){margin-left:12px;background:#0891B2}.lp-bub span:nth-child(4){margin-left:56px;background:#7C3AED}.lp-bub span:nth-child(1){background:#059669}
+.lp-band{background:linear-gradient(135deg,#0B1F4B,#1B59D8);color:#fff;padding:56px 0}.lp-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;text-align:center}@media(min-width:900px){.lp-stats{grid-template-columns:repeat(4,1fr)}}.lp-stats b{display:block;font-size:2.8rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}.lp-stats span{color:rgba(255,255,255,.8);font-size:.95rem}
+.lp-steps{display:grid;gap:28px}@media(min-width:800px){.lp-steps{grid-template-columns:repeat(3,1fr);gap:36px}}.lp-st{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:26px}.lp-st .n{width:40px;height:40px;border-radius:12px;background:var(--pr);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:14px}.lp-st h3{margin-bottom:6px;font-size:1.08rem}.lp-st p{color:var(--mu);font-size:.93rem}
+.lp-art2{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:8px}.lp-at{display:flex;align-items:center;gap:12px}.lp-art2 h3{font-size:1.05rem;font-weight:700}.lp-art2 p{color:var(--tx2);font-size:.93rem;line-height:1.6}.lp-art2 button{align-self:flex-start;margin:8px 0 0;height:36px;font-size:.85rem}
+.lp-lf{display:flex;gap:12px;margin-bottom:28px}.lp-lf input{max-width:420px;margin:0;height:46px}
+.lp-g4{display:grid;gap:16px}@media(min-width:640px){.lp-g4{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.lp-g4{grid-template-columns:repeat(4,1fr)}}
+.lp-langs{display:flex;flex-wrap:wrap;gap:10px}.lp-langs span{padding:11px 20px;border:1px solid var(--bd2);border-radius:999px;font-weight:600;background:#fff}.lp-langs span.ai{border-style:dashed;color:var(--mu);font-weight:500}.lp-two{display:grid;gap:32px;align-items:center}@media(min-width:900px){.lp-two{grid-template-columns:1fr 1fr;gap:64px}}
+.lp-dark{background:#0B1F4B;color:#fff;padding:80px 0}.lp-dark .lp-h2{color:#fff}.lp-dark .lp-lead{color:rgba(255,255,255,.75)}.lp-s4{display:grid;gap:14px}@media(min-width:800px){.lp-s4{grid-template-columns:repeat(2,1fr)}}.lp-s4 p{display:flex;gap:14px;align-items:flex-start;padding:20px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.05);color:rgba(255,255,255,.92)}.lp-s4 .ic{margin-top:2px;color:#7FE0D4}
+.lp-faq{max-width:800px}.lp-faq details{background:#fff;margin:10px 0;border-radius:12px;padding:16px 18px}.lp-faq summary{font-weight:700}.lp-faq p{color:var(--mu);margin-top:8px}
+.lp-cta{background:linear-gradient(135deg,#12378F,#1B59D8);color:#fff;text-align:center;padding:72px 0}.lp-cta .lp-h2{color:#fff;margin-bottom:22px}.lp-cta button{height:52px;padding:0 32px;margin:0;font-weight:700;background:#fff;color:#12378F;border-color:#fff}
+.lp-pg{background:linear-gradient(135deg,#0B1F4B,#12378F);color:#fff;padding:52px 0 56px}.lp-pg h1{font-size:clamp(1.9rem,4.4vw,2.9rem);font-weight:800;letter-spacing:-.025em;margin:8px 0 10px}.lp-pg p{color:rgba(255,255,255,.82);max-width:60ch}.lp-crumb{font-size:.85rem;color:rgba(255,255,255,.7)}.lp-crumb a{color:#fff;cursor:pointer;text-decoration:underline}
+.lp-cat{margin-bottom:40px}.lp-cat-h{display:flex;align-items:center;gap:14px;margin-bottom:16px}.lp-cat-h h3{font-size:1.25rem;font-weight:700}.lp-cat-h p{color:var(--mu);font-size:.9rem}
+.lp-ft{display:flex;align-items:center;gap:12px;height:62px;margin:0;padding:0 16px;text-align:left;font-weight:600;border-radius:12px;background:#fff}.lp-ft:hover{border-color:var(--pr)}.lp-ft .ii{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}.lp-ft .ii .ic{width:19px;height:19px}.lp-ft span.t{flex:1}.lp-ft .go{width:16px;height:16px;color:var(--mu)}
+.lp-call{display:flex;align-items:center;gap:18px;padding:24px;border-radius:16px;background:#fff;border:1px solid var(--bd);text-decoration:none;color:var(--tx)}.lp-call b{font-size:2.4rem;font-weight:800;letter-spacing:-.02em;line-height:1}.lp-call .ii{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;flex:none}
+.lp-foot{background:#0A1530;color:rgba(255,255,255,.7);padding:56px 0 28px;font-size:.9rem}.lp-fg{display:grid;gap:32px}@media(min-width:800px){.lp-fg{grid-template-columns:1.6fr 1fr 1fr 1fr}}.lp-foot h4{color:#fff;font-size:.85rem;margin-bottom:12px}.lp-foot a{display:block;color:rgba(255,255,255,.7);padding:4px 0;cursor:pointer;text-decoration:none}.lp-foot a:hover{color:#fff}.lp-foot .logo b{color:#fff}.lp-fb{margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:.82rem}
+@media(max-width:480px){.lp-search{flex-direction:column}.lp-sec{padding:56px 0}}
+.lp main{padding:0;min-width:0}.lp-fl.f1{left:-8%;top:10%}
+</style>
+</head><body>
+<header class="top" id="topbar"><div class="logo"><span class="mark" id="mark"></span><b>Seeva</b><small id="tag"></small></div><div class="tools"><select id="lang" aria-label="Language" onchange="setLang(this.value)"></select><button id="gear" class="icon-btn" onclick="go(26)" aria-label="Settings" title="Settings"></button><button id="out" class="icon-btn" hidden onclick="logout()"></button></div></header>
+<div class="shell"><aside class="side" id="side"></aside><main><div id="view"></div><footer id="disc"></footer></main></div>
+<nav class="bnav" id="bnav"></nav>
+<div id="toast" hidden></div><div id="auth" class="auth" hidden></div>
+<div id="al" class="modal" hidden><div class="card"><h2>⏰</h2><div id="alb"></div><button class="pri" id="alx" onclick="document.getElementById('al').hidden=true"></button></div></div>
+
+<script>
+/**
+ * Constants: language list, icons, doctors, medicines, lab ranges, symptom rules, feature categories.
+ */
+const PG = {};   // page registry: feature number -> () => HTML (filled by js/pages/*.js)
+const L={en:"English",te:"తెలుగు",hi:"हिन्दी",ta:"தமிழ்"};Object.assign(L,{ar:"العربية",bn:"বাংলা",bg:"Български",ca:"Català",zh:"中文",hr:"Hrvatski",cs:"Čeština",da:"Dansk",nl:"Nederlands",et:"Eesti",fil:"Filipino",fi:"Suomi",fr:"Français",de:"Deutsch",el:"Ελληνικά",gu:"ગુજરાતી",he:"עברית",hu:"Magyar",id:"Bahasa Indonesia",it:"Italiano",ja:"日本語",kn:"ಕನ್ನಡ",kk:"Қазақша",km:"ខ្មែរ",ko:"한국어",lo:"ລາວ",lv:"Latviešu",lt:"Lietuvių",ms:"Bahasa Melayu",ml:"മലയാളം",mr:"मराठी",my:"မြန်မာ",ne:"नेपाली",no:"Norsk",or:"ଓଡ଼ିଆ",fa:"فارسی",pl:"Polski",pt:"Português",pa:"ਪੰਜਾਬੀ",ro:"Română",ru:"Русский",sr:"Српски",si:"සිංහල",sk:"Slovenčina",sl:"Slovenščina",so:"Soomaali",es:"Español",sw:"Kiswahili",sv:"Svenska",th:"ไทย",tr:"Türkçe",uk:"Українська",ur:"اردو",uz:"Oʻzbek",vi:"Tiếng Việt",am:"አማርኛ",af:"Afrikaans",ha:"Hausa",yo:"Yorùbá",zu:"isiZulu",xh:"isiXhosa",ig:"Igbo",rw:"Kinyarwanda",mg:"Malagasy",ps:"پښتو",sd:"سنڌي",as:"অসমীয়া",ku:"Kurdî",tg:"Тоҷикӣ",mn:"Монгол",ka:"ქართული",hy:"Հայերեն",az:"Azərbaycan",sq:"Shqip",is:"Íslenska",ga:"Gaeilge",cy:"Cymraeg",mt:"Malti"});const SR={en:"en-IN",te:"te-IN",hi:"hi-IN",ta:"ta-IN"};
+const IC="activity user map-pin file-text clipboard mic globe alert-triangle plus-square clock shield-check calendar folder video book-open heart smile users pie-chart droplet sun shield repeat message-square bar-chart-2".split(" ");   // icon name per feature (1..25)
+const DOCS=[["Dr. Anitha Rao",0],["Dr. Suresh Kumar",1],["Dr. Meena Reddy",2],["Dr. Arjun Varma",3]];
+const MEDS=[["Paracetamol",0],["Ibuprofen",0],["Cetirizine",1],["Amoxicillin",2],["Metformin",3],["ORS",4]];
+const RG={hb:[12,17],glu:[70,100],chol:[0,200]};
+const RULES=[[0,/fever|temperature|జ్వర|बुखार|காய்ச்/i,1],[1,/head ?ache|తలనొప్పి|सिर ?दर्द|தலைவலி/i,0],[2,/cough|cold|throat|దగ్గు|జలుబు|खांसी|सर्दी|இருமல்|சளி/i,0],[3,/stomach|vomit|diarr|loose motion|కడుపు|వాంతి|पेट|उल्टी|வயிறு|வாந்தி/i,1],[4,/chest|breath|heart attack|ఛాతి|ఊపిరి|सीने|साँस|सांस|நெஞ்சு|மூச்சு/i,2]];
+const CAT=[[1,24,6,2,14,12,3],[8,9],[10,11,23,20],[25,13,4,5,17,16],[15,22,19,21,18],[7,26]],COL=["#0F9D8A","#E5484D","#F59E0B","#3B82F6","#8B5CF6","#EC4899"];
+const CATOF=n=>CAT.findIndex(c=>c.includes(n)),FN=n=>n===26?t("ai"):a("f")[n-1],FI=n=>ic(IC[n-1]||"cpu");
+</script>
+<script>
+/**
+ * Utilities: DOM helper $, HTML escaping, date helpers, safe localStorage (sg/ss), toast, base64 helpers.
+ */
+const $=s=>document.querySelector(s),p2=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),hm=d=>p2(d.getHours())+":"+p2(d.getMinutes());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function sg(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function toast(m){const e=$("#toast");e.textContent=m;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2200)}
+const b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+</script>
+<script>
+/**
+ * Icon set: inline SVG line icons (24px grid, 1.75 stroke). Use ic("name") inside templates.
+ * Names used by features are listed in IC (js/core/constants.js).
+ */
+const ICONS = {
+  "home": '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  "message-square": '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  "clock": '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  "alert-triangle": '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  "sliders": '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  "activity": '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  "user": '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  "users": '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  "map-pin": '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  "file-text": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  "clipboard": '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>',
+  "mic": '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>',
+  "globe": '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  "plus-square": '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',
+  "shield": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  "shield-check": '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>',
+  "calendar": '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  "folder": '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  "video": '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>',
+  "book-open": '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  "heart": '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  "smile": '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
+  "meh": '<circle cx="12" cy="12" r="10"/><line x1="8" y1="15" x2="16" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
+  "frown": '<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
+  "pie-chart": '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+  "droplet": '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+  "sun": '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+  "check-circle": '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+  "repeat": '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  "bar-chart-2": '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  "key": '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
+  "log-out": '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  "search": '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  "eye": '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  "send": '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+  "x": '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  "check": '<polyline points="20 6 9 17 4 12"/>',
+  "bell": '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  "phone": '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  "lock": '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  "info": '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  "navigation": '<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
+  "mail": '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+  "inbox": '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  "chevron-right": '<polyline points="9 18 15 12 9 6"/>',
+  "plus": '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  "minus": '<line x1="5" y1="12" x2="19" y2="12"/>',
+  "cpu": '<rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>',
+  "layers": '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'
+};
+const ic = (n, c) => `<svg class="ic${c ? " " + c : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[n] || ""}</svg>`;
+const moodIc = m => ic({ good: "smile", ok: "meh", low: "frown", "😊": "smile", "😐": "meh", "😔": "frown" }[m] || "smile");
+Object.assign(ICONS, {
+  "arrow-left": '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+  "trash": '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'
+});
+</script>
+<script>
+/**
+ * i18n core: translation table T and the helpers t(key) / a(key) (a splits "|" lists).
+ */
+const T = {};
+const t=k=>(T[lang]&&T[lang][k]!=null)?T[lang][k]:T.en[k],a=k=>t(k).split("|");
+</script>
+<script>
+/**
+ * UI strings: English (en). Missing keys fall back to English (see t() in i18n/index.js).
+ */
+T.en = {
+  "tag": "Healthcare help in your own language",
+  "back": "Back",
+  "add": "Add",
+  "done": "OK",
+  "what": "Name or reason",
+  "daily": "Every day",
+  "none": "Nothing here yet",
+  "go": "Check",
+  "send": "Send",
+  "saved": "Saved",
+  "disc": "Seeva gives general guidance, not a diagnosis. In an emergency call 112.",
+  "dsym": "Describe how you feel",
+  "lvl": "Low|Normal|High",
+  "hb": "Hemoglobin (g/dL)",
+  "glu": "Fasting sugar (mg/dL)",
+  "chol": "Cholesterol (mg/dL)",
+  "u0": "Mild. Rest, drink fluids and watch how you feel.",
+  "u1": "See a doctor within a day or two.",
+  "u2": "Possible emergency. Call 112 or go to a hospital now.",
+  "nomatch": "I could not match that. If you feel unwell, please see a doctor.",
+  "cond": "Fever or viral infection|Headache|Cold or cough|Stomach upset|Chest pain or breathing trouble",
+  "book": "Book",
+  "vc": "Video call",
+  "hosp": "Hospitals near me",
+  "pharm": "Pharmacies near me",
+  "sos": "Emergency SOS",
+  "share": "Share my location",
+  "ht": "Height (cm)",
+  "wt": "Weight (kg)",
+  "bm": "Underweight|Healthy weight|Overweight|Obese",
+  "due": "Expected delivery date",
+  "wk": "weeks",
+  "wint": "Remind me to drink water",
+  "off": "Off",
+  "mood": "How are you feeling today?",
+  "ph": "Ask a health question",
+  "hello": "Hello! Tell me your symptoms or ask a health question.",
+  "cat": "Fever and pain relief|Allergy relief|Antibiotic for infection|Diabetes control|Rehydration salts",
+  "rx": "Take it exactly as your doctor or pharmacist said and finish the full course.",
+  "spec": "General|Child|Women’s health|Heart",
+  "fa": "CPR:Push hard and fast in the centre of the chest, 100 to 120 times a minute, and call 112.|Burns:Cool under running water for 10 minutes. Do not apply ice or butter.|Bleeding:Press firmly on the wound with a clean cloth and keep the limb raised.",
+  "tips": "Wash your hands often with soap.|Sleep 7 to 8 hours every night.|Drink clean, boiled or filtered water.|Eat fruit, vegetables, dal and whole grains daily.|Walk for 30 minutes every day.|Talk to someone you trust when you feel low.|Remove loose rugs and fit grab bars at home.|Get a regular health check-up.",
+  "nov": "Not available in this browser or permission was denied",
+  "lg": "Log in",
+  "su": "Sign up",
+  "nm": "Your name",
+  "id": "Email or phone",
+  "pw": "Password",
+  "gs": "Continue as guest",
+  "out": "Log out",
+  "bad": "Check your details and try again",
+  "ex": "This account already exists",
+  "wl": "Welcome",
+  "ai": "AI and languages",
+  "needai": "Add an AI key in the ⚙️ settings to translate into this language",
+  "f": "AI Symptom Checker|Online Doctor Consultation|Nearby Hospital Finder|Medical Report Simplifier|Prescription Explanation|Voice Assistance|Local Language Support|Emergency SOS|First Aid Guide|Medicine Reminders|Vaccination Reminder|Appointment Booking|Health Record|Telemedicine|Health Education|Pregnancy Care|Child Health Tracking|Elderly Care|Nutrition Advice|Water Reminder|Mental Health Support|Disease Prevention Tips|Follow-up Reminder|AI Health Chatbot|Personal Health Dashboard",
+  "pwr": "Use 8+ characters with at least one letter and one number",
+  "cp": "Confirm password",
+  "pwm": "Passwords do not match",
+  "bad2": "Incorrect email/phone or password",
+  "lockm": "Too many attempts. Try again in {n} seconds",
+  "idle": "Logged out after 15 minutes of inactivity",
+  "shw": "Show",
+  "hid": "Hide",
+  "gnote": "Guest data is not saved",
+  "priv": "Your data is encrypted on this device with your password. A forgotten password cannot be recovered.",
+  "wc": "Welcome back",
+  "nh": "Home",
+  "nc": "Chat",
+  "nr": "Reminders",
+  "ns": "SOS",
+  "nst": "Settings",
+  "srch": "Search features",
+  "cg0": "Care & Consult",
+  "cg1": "Emergency",
+  "cg2": "Reminders",
+  "cg3": "Records & Tools",
+  "cg4": "Wellness",
+  "cg5": "Language & AI",
+  "cn": "Connected",
+  "lkd": "Locked",
+  "ncn": "Not connected",
+  "s1": "Choose a provider",
+  "s2": "Add your API key",
+  "s3": "How to store it",
+  "m1": "Memory only",
+  "m2": "This tab",
+  "m3": "Encrypted",
+  "pp": "Passphrase",
+  "svk": "Save key",
+  "tst": "Test connection",
+  "unl": "Unlock",
+  "fgt": "Forget key",
+  "adv": "Advanced",
+  "ssn": "Your key goes only to the provider you choose and is wiped on log out. Use a low-limit key.",
+  "hst": "Preview pages block outside requests. Open the downloaded file or host it (Netlify, GitHub Pages).",
+  "lgc": "Pick any language from the top menu. New ones are translated once with your AI key and saved on this device.",
+  "lgp": "Type any language",
+  "tra": "Translate app",
+  "kw": "Water",
+  "kn": "Next",
+  "kp": "Pending",
+  "emq": "If this is an emergency, call 112 immediately.",
+  "av1": "Works offline in English, Telugu, Hindi and Tamil",
+  "av2": "Your data is encrypted on your device",
+  "av3": "Emergency tools are one tap away",
+  "w_n1": "Features",
+  "w_n2": "How it works",
+  "w_n3": "Languages",
+  "w_n4": "Security",
+  "w_n5": "FAQ",
+  "w_eb": "Free · Private · Works offline",
+  "w_cta1": "Get started free",
+  "w_h": "Healthcare guidance in your own language",
+  "w_s": "Check symptoms, understand lab reports, set medicine reminders and reach emergency help in English, Telugu, Hindi, Tamil and more. Free, private and works offline.",
+  "w_v1": "health tools",
+  "w_v2": "languages built in",
+  "w_v3": "stored on your device",
+  "w_v4": "ads or trackers",
+  "w_ft": "Everything for everyday care",
+  "w_fs": "The tools families need most, in one place.",
+  "w_d0": "Check symptoms, ask the health assistant, book appointments and start video consultations.",
+  "w_d1": "One-tap emergency calling, location sharing and first-aid guidance.",
+  "w_d2": "Never miss a medicine, a vaccine, a follow-up or a glass of water.",
+  "w_d3": "Keep health records, simplify lab reports, understand prescriptions and track child growth.",
+  "w_d4": "Nutrition, mental wellbeing, elderly care, pregnancy and prevention tips.",
+  "w_d5": "Switch the whole app into your language. Add any language with your own AI key.",
+  "w_hw": "How it works",
+  "w_h1t": "Create a free account",
+  "w_h1d": "Your account and data stay on your device.",
+  "w_h2t": "Choose your language",
+  "w_h2d": "The whole app switches instantly.",
+  "w_h3t": "Use the tools you need",
+  "w_h3d": "Symptoms, reminders, records and emergency help.",
+  "w_lt": "Your language, everywhere",
+  "w_ld": "English, Telugu, Hindi and Tamil work offline. Connect your own AI key to translate the whole app into any other language.",
+  "w_sct": "Private by design",
+  "w_sa": "Your data is encrypted on your device with your password.",
+  "w_sb": "No ads, no tracking, and nothing is sold.",
+  "w_sc": "AI is optional and uses only your own key.",
+  "w_sd": "General guidance only. Not a medical device.",
+  "w_faq": "Frequently asked questions",
+  "w_q1": "Is Seeva free?",
+  "w_a1": "Yes. Every built-in tool is free and works without internet.",
+  "w_q2": "Does it replace a doctor?",
+  "w_a2": "No. Seeva gives general guidance only. In an emergency call 112.",
+  "w_q3": "Where is my data stored?",
+  "w_a3": "Only on your device, encrypted with your password. A lost password cannot be recovered.",
+  "w_q4": "How do I add another language?",
+  "w_a4": "Open Settings, connect an AI key, then choose or type any language.",
+  "w_cta": "Take care of your health today",
+  "w_back2": "Back to home",
+  "w_fe": "Emergency 112 · Ambulance 108",
+  "w_cr": "© 2026 Seeva",
+  "w_ue": "Emergency? Call 112",
+  "w_ph": "Describe how you feel…",
+  "w_chk": "Check symptoms",
+  "w_c1": "Fever",
+  "w_c2": "Headache",
+  "w_c3": "Cough",
+  "w_c4": "Stomach pain",
+  "w_c5": "Chest pain",
+  "w_qa": "Find help fast",
+  "w_qas": "Start with what you need right now.",
+  "w_qa1": "Not feeling well?",
+  "w_qa2": "Set a medicine reminder",
+  "w_qa3": "Find a hospital near me",
+  "w_qa4": "Understand my lab report",
+  "w_qa5": "Emergency help",
+  "w_qa6": "Ask a health question",
+  "w_lib": "Health library",
+  "w_libs": "Tap a topic for a clear, plain-language answer.",
+  "w_t1": "Diabetes",
+  "w_t2": "Blood pressure",
+  "w_t3": "Dengue & malaria",
+  "w_t4": "Anemia",
+  "w_t5": "Pregnancy",
+  "w_t6": "Child vaccines",
+  "w_t7": "Sleep",
+  "w_t8": "Stress & anxiety",
+  "w_pt": "Made for everyone",
+  "w_p1t": "For families",
+  "w_p1d": "Track child growth, vaccines and everyday health in one place.",
+  "w_p2t": "For older adults",
+  "w_p2d": "Medicine reminders, check-up tracking and one-tap emergency help.",
+  "w_p3t": "For community health workers",
+  "w_p3d": "Share guidance in the local language, even without internet.",
+  "w_fp": "Product",
+  "w_fh": "Help",
+  "w_svc": "Services",
+  "w_ab": "About",
+  "w_more": "Try it now",
+  "w_all": "View all topics",
+  "w_ask": "Ask Seeva",
+  "w_lsearch": "Search health topics",
+  "w_amb": "Ambulance",
+  "w_he": "Emergency numbers and answers to common questions.",
+  "w_mis": "Seeva exists to make everyday healthcare guidance available to everyone in the language they speak best, including people with little or no internet access.",
+  "w_sp1t": "Understand your lab report",
+  "w_sp1d": "Enter your values and see in plain words whether each one is low, normal or high.",
+  "w_sp2t": "Never miss a medicine",
+  "w_sp2d": "Set daily medicine, vaccine and follow-up reminders that ring on time, even offline.",
+  "w_sp3t": "Speak your language",
+  "w_sp3d": "Switch the whole app between English, Telugu, Hindi and Tamil in one tap, or add any language with your AI key.",
+  "w_t9": "Flu & COVID",
+  "w_t10": "Snake bite",
+  "w_t11": "Healthy eating",
+  "w_t12": "Drinking water",
+  "w_t13": "Exercise",
+  "w_t14": "Dental care"
+};
+</script>
+<script>
+/**
+ * UI strings: Telugu (te). Missing keys fall back to English (see t() in i18n/index.js).
+ */
+T.te = {
+  "tag": "మీ భాషలో ఆరోగ్య సహాయం",
+  "back": "వెనుకకు",
+  "add": "చేర్చు",
+  "done": "సరే",
+  "what": "పేరు లేదా కారణం",
+  "daily": "ప్రతిరోజూ",
+  "none": "ఇంకా ఏమీ లేదు",
+  "go": "పరిశీలించు",
+  "send": "పంపు",
+  "saved": "సేవ్ అయింది",
+  "disc": "Seeva సాధారణ సూచనలు మాత్రమే ఇస్తుంది, వ్యాధి నిర్ధారణ కాదు. అత్యవసరంలో 112 కు కాల్ చేయండి.",
+  "dsym": "మీకు ఎలా అనిపిస్తోందో రాయండి",
+  "lvl": "తక్కువ|సాధారణం|ఎక్కువ",
+  "hb": "హిమోగ్లోబిన్ (g/dL)",
+  "glu": "ఫాస్టింగ్ షుగర్ (mg/dL)",
+  "chol": "కొలెస్ట్రాల్ (mg/dL)",
+  "u0": "స్వల్పం. విశ్రాంతి తీసుకోండి, ద్రవాలు తాగండి.",
+  "u1": "ఒకటి రెండు రోజుల్లో డాక్టర్‌ను కలవండి.",
+  "u2": "అత్యవసరం కావచ్చు. వెంటనే 112 కు కాల్ చేయండి లేదా ఆసుపత్రికి వెళ్లండి.",
+  "nomatch": "ఇది గుర్తించలేకపోయాను. అనారోగ్యంగా ఉంటే డాక్టర్‌ను కలవండి.",
+  "cond": "జ్వరం లేదా వైరల్ ఇన్ఫెక్షన్|తలనొప్పి|జలుబు లేదా దగ్గు|కడుపు సమస్య|ఛాతి నొప్పి లేదా శ్వాస ఇబ్బంది",
+  "book": "బుక్ చేయి",
+  "vc": "వీడియో కాల్",
+  "hosp": "సమీప ఆసుపత్రులు",
+  "pharm": "సమీప మెడికల్ షాపులు",
+  "sos": "అత్యవసర SOS",
+  "share": "నా లొకేషన్ షేర్ చేయి",
+  "ht": "ఎత్తు (సెం.మీ)",
+  "wt": "బరువు (కిలో)",
+  "bm": "తక్కువ బరువు|ఆరోగ్యకర బరువు|అధిక బరువు|స్థూలకాయం",
+  "due": "ప్రసవ తేదీ",
+  "wk": "వారాలు",
+  "wint": "నీళ్లు తాగమని గుర్తు చేయి",
+  "off": "ఆఫ్",
+  "mood": "ఈరోజు ఎలా ఉన్నారు?",
+  "ph": "ఆరోగ్య ప్రశ్న అడగండి",
+  "hello": "నమస్తే! మీ లక్షణాలు చెప్పండి లేదా ఆరోగ్య ప్రశ్న అడగండి.",
+  "cat": "జ్వరం, నొప్పి నివారణ|అలర్జీ నివారణ|ఇన్ఫెక్షన్‌కు యాంటీబయాటిక్|షుగర్ నియంత్రణ|ORS ద్రావణం",
+  "rx": "డాక్టర్ లేదా ఫార్మసిస్ట్ చెప్పినట్లే వాడండి, కోర్సు పూర్తి చేయండి.",
+  "spec": "సాధారణ|పిల్లల|మహిళల ఆరోగ్యం|గుండె",
+  "fa": "CPR:ఛాతి మధ్యలో బలంగా, వేగంగా నిమిషానికి 100–120 సార్లు నొక్కండి, 112 కు కాల్ చేయండి.|కాలిన గాయాలు:10 నిమిషాలు కుళాయి నీటి కింద చల్లబరచండి. ఐస్ లేదా వెన్న రాయకండి.|రక్తస్రావం:శుభ్రమైన గుడ్డతో గాయాన్ని గట్టిగా నొక్కి ఉంచండి.",
+  "tips": "సబ్బుతో తరచుగా చేతులు కడుక్కోండి.|రోజూ 7–8 గంటలు నిద్రపోండి.|శుభ్రమైన, మరిగించిన నీరు తాగండి.|రోజూ పండ్లు, కూరగాయలు, పప్పు, ధాన్యాలు తినండి.|రోజూ 30 నిమిషాలు నడవండి.|బాధగా ఉంటే నమ్మకమైన వారితో మాట్లాడండి.|ఇంట్లో జారే రగ్గులు తీసేయండి, పట్టుకునే కడ్డీలు పెట్టండి.|క్రమం తప్పకుండా ఆరోగ్య పరీక్షలు చేయించుకోండి.",
+  "nov": "ఈ బ్రౌజర్‌లో లేదా అనుమతి లేక ఇది పనిచేయదు",
+  "lg": "లాగిన్",
+  "su": "సైన్ అప్",
+  "nm": "మీ పేరు",
+  "id": "ఈమెయిల్ లేదా ఫోన్",
+  "pw": "పాస్‌వర్డ్",
+  "gs": "గెస్ట్‌గా కొనసాగండి",
+  "out": "లాగౌట్",
+  "bad": "వివరాలు సరిచూసి మళ్లీ ప్రయత్నించండి",
+  "ex": "ఈ ఖాతా ఇప్పటికే ఉంది",
+  "wl": "స్వాగతం",
+  "f": "AI లక్షణ పరిశీలన|ఆన్‌లైన్ డాక్టర్ సంప్రదింపు|సమీప ఆసుపత్రులు|వైద్య నివేదిక సరళీకరణ|ప్రిస్క్రిప్షన్ వివరణ|వాయిస్ సహాయం|స్థానిక భాష మద్దతు|అత్యవసర SOS|ప్రథమ చికిత్స గైడ్|మందుల రిమైండర్లు|టీకా రిమైండర్|అపాయింట్‌మెంట్ బుకింగ్|ఆరోగ్య రికార్డు|టెలిమెడిసిన్|ఆరోగ్య విద్య|గర్భిణీ సంరక్షణ|పిల్లల ఆరోగ్య ట్రాకింగ్|వృద్ధుల సంరక్షణ|పోషకాహార సలహా|నీటి రిమైండర్|మానసిక ఆరోగ్య మద్దతు|వ్యాధి నివారణ చిట్కాలు|ఫాలో-అప్ రిమైండర్|AI ఆరోగ్య చాట్‌బాట్|వ్యక్తిగత ఆరోగ్య డాష్‌బోర్డ్",
+  "pwr": "కనీసం 8 అక్షరాలు, ఒక అక్షరం మరియు ఒక సంఖ్య ఉండాలి",
+  "cp": "పాస్‌వర్డ్ నిర్ధారించండి",
+  "pwm": "పాస్‌వర్డ్‌లు సరిపోలలేదు",
+  "bad2": "ఈమెయిల్/ఫోన్ లేదా పాస్‌వర్డ్ తప్పు",
+  "lockm": "చాలా ప్రయత్నాలు. {n} సెకన్ల తర్వాత మళ్లీ ప్రయత్నించండి",
+  "idle": "15 నిమిషాల నిష్క్రియత తర్వాత లాగౌట్ అయింది",
+  "shw": "చూపించు",
+  "hid": "దాచు",
+  "gnote": "గెస్ట్ డేటా సేవ్ కాదు",
+  "priv": "మీ డేటా ఈ పరికరంలో మీ పాస్‌వర్డ్‌తో ఎన్‌క్రిప్ట్ అవుతుంది. మర్చిపోయిన పాస్‌వర్డ్‌ను తిరిగి పొందలేరు.",
+  "wc": "తిరిగి స్వాగతం",
+  "nh": "హోమ్",
+  "nc": "చాట్",
+  "nr": "రిమైండర్",
+  "ns": "SOS",
+  "nst": "సెట్టింగ్స్",
+  "srch": "ఫీచర్లు వెతకండి",
+  "cg0": "సంరక్షణ & సంప్రదింపు",
+  "cg1": "అత్యవసరం",
+  "cg2": "రిమైండర్లు",
+  "cg3": "రికార్డులు & సాధనాలు",
+  "cg4": "ఆరోగ్య శ్రేయస్సు",
+  "cg5": "భాష & AI",
+  "cn": "కనెక్ట్ అయింది",
+  "lkd": "లాక్ అయింది",
+  "ncn": "కనెక్ట్ కాలేదు",
+  "s1": "ప్రొవైడర్‌ను ఎంచుకోండి",
+  "s2": "మీ API కీ ఇవ్వండి",
+  "s3": "ఎలా నిల్వ చేయాలి",
+  "m1": "మెమరీలో మాత్రమే",
+  "m2": "ఈ ట్యాబ్",
+  "m3": "ఎన్‌క్రిప్ట్",
+  "pp": "పాస్‌ఫ్రేజ్",
+  "svk": "కీ సేవ్ చేయి",
+  "tst": "కనెక్షన్ పరీక్షించు",
+  "unl": "అన్‌లాక్",
+  "fgt": "కీ తొలగించు",
+  "adv": "అధునాతన",
+  "ssn": "మీ కీ మీరు ఎంచుకున్న ప్రొవైడర్‌కు మాత్రమే వెళ్తుంది, లాగౌట్ అయినప్పుడు తొలగిపోతుంది. తక్కువ పరిమితి ఉన్న కీ వాడండి.",
+  "hst": "ప్రివ్యూ పేజీలు బయటి అభ్యర్థనలను నిరోధిస్తాయి. డౌన్‌లోడ్ చేసిన ఫైల్‌ను తెరవండి లేదా హోస్ట్ చేయండి (Netlify, GitHub Pages).",
+  "lgc": "పై మెనూ నుండి ఏ భాషనైనా ఎంచుకోండి. కొత్త భాషలు మీ AI కీతో ఒకసారి అనువదించబడి ఈ పరికరంలో సేవ్ అవుతాయి.",
+  "lgp": "ఏ భాషనైనా టైప్ చేయండి",
+  "tra": "యాప్‌ను అనువదించు",
+  "ai": "AI మరియు భాషలు",
+  "needai": "ఈ భాషలోకి అనువదించడానికి ⚙️ సెట్టింగ్స్‌లో AI కీ జోడించండి",
+  "kw": "నీరు",
+  "kn": "తదుపరి",
+  "kp": "పెండింగ్",
+  "emq": "ఇది అత్యవసరమైతే వెంటనే 112 కు కాల్ చేయండి.",
+  "av1": "ఇంగ్లీష్, తెలుగు, హిందీ, తమిళంలో ఆఫ్‌లైన్‌లో పనిచేస్తుంది",
+  "av2": "మీ డేటా మీ పరికరంలో ఎన్‌క్రిప్ట్ అవుతుంది",
+  "av3": "అత్యవసర సాధనాలు ఒక్క ట్యాప్ దూరంలో",
+  "w_n1": "ఫీచర్లు",
+  "w_n2": "ఎలా పనిచేస్తుంది",
+  "w_n3": "భాషలు",
+  "w_n4": "భద్రత",
+  "w_n5": "ప్రశ్నలు",
+  "w_eb": "ఉచితం · ప్రైవేట్ · ఆఫ్‌లైన్",
+  "w_cta1": "ఉచితంగా ప్రారంభించండి",
+  "w_h": "మీ భాషలో ఆరోగ్య మార్గదర్శకం",
+  "w_s": "లక్షణాలను పరిశీలించండి, ల్యాబ్ నివేదికలను అర్థం చేసుకోండి, మందుల రిమైండర్లు పెట్టుకోండి, అత్యవసర సహాయం పొందండి — ఇంగ్లీష్, తెలుగు, హిందీ, తమిళం మరియు మరిన్ని భాషలలో. ఉచితం, ప్రైవేట్, ఆఫ్‌లైన్‌లో పనిచేస్తుంది.",
+  "w_v1": "ఆరోగ్య సాధనాలు",
+  "w_v2": "అంతర్నిర్మిత భాషలు",
+  "w_v3": "మీ పరికరంలోనే నిల్వ",
+  "w_v4": "ప్రకటనలు లేదా ట్రాకర్లు",
+  "w_ft": "రోజువారీ సంరక్షణకు అన్నీ",
+  "w_fs": "కుటుంబాలకు ఎక్కువగా అవసరమయ్యే సాధనాలు ఒకే చోట.",
+  "w_d0": "లక్షణాలను పరిశీలించండి, ఆరోగ్య సహాయకుడిని అడగండి, అపాయింట్‌మెంట్లు బుక్ చేయండి, వీడియో సంప్రదింపులు ప్రారంభించండి.",
+  "w_d1": "ఒక్క ట్యాప్‌తో అత్యవసర కాల్, లొకేషన్ షేరింగ్, ప్రథమ చికిత్స మార్గదర్శకం.",
+  "w_d2": "మందులు, టీకాలు, ఫాలో-అప్‌లు, నీరు తాగడం — ఏదీ మర్చిపోకండి.",
+  "w_d3": "ఆరోగ్య రికార్డులు ఉంచండి, ల్యాబ్ నివేదికలను సరళంగా అర్థం చేసుకోండి, ప్రిస్క్రిప్షన్లు తెలుసుకోండి, పిల్లల ఎదుగుదల ట్రాక్ చేయండి.",
+  "w_d4": "పోషకాహారం, మానసిక ఆరోగ్యం, వృద్ధుల సంరక్షణ, గర్భిణీ సంరక్షణ, నివారణ చిట్కాలు.",
+  "w_d5": "మొత్తం యాప్‌ను మీ భాషలోకి మార్చండి. మీ AI కీతో ఏ భాషనైనా జోడించండి.",
+  "w_hw": "ఎలా పనిచేస్తుంది",
+  "w_h1t": "ఉచిత ఖాతా సృష్టించండి",
+  "w_h1d": "మీ ఖాతా, డేటా మీ పరికరంలోనే ఉంటాయి.",
+  "w_h2t": "మీ భాషను ఎంచుకోండి",
+  "w_h2d": "యాప్ మొత్తం వెంటనే మారుతుంది.",
+  "w_h3t": "మీకు కావలసిన సాధనాలు వాడండి",
+  "w_h3d": "లక్షణాలు, రిమైండర్లు, రికార్డులు, అత్యవసర సహాయం.",
+  "w_lt": "ప్రతిచోటా మీ భాష",
+  "w_ld": "ఇంగ్లీష్, తెలుగు, హిందీ, తమిళం ఆఫ్‌లైన్‌లో పనిచేస్తాయి. ఇతర భాషల కోసం మీ AI కీని కనెక్ట్ చేయండి.",
+  "w_sct": "ప్రైవసీ కోసమే రూపొందింది",
+  "w_sa": "మీ డేటా మీ పాస్‌వర్డ్‌తో మీ పరికరంలో ఎన్‌క్రిప్ట్ అవుతుంది.",
+  "w_sb": "ప్రకటనలు లేవు, ట్రాకింగ్ లేదు, ఏదీ అమ్మబడదు.",
+  "w_sc": "AI ఐచ్ఛికం, మీ స్వంత కీ మాత్రమే వాడుతుంది.",
+  "w_sd": "సాధారణ మార్గదర్శకం మాత్రమే, వైద్య పరికరం కాదు.",
+  "w_faq": "తరచుగా అడిగే ప్రశ్నలు",
+  "w_q1": "Seeva ఉచితమా?",
+  "w_a1": "అవును. అన్ని అంతర్నిర్మిత సాధనాలు ఉచితం, ఇంటర్నెట్ లేకుండా పనిచేస్తాయి.",
+  "w_q2": "ఇది డాక్టర్‌కు బదులా?",
+  "w_a2": "కాదు. Seeva సాధారణ మార్గదర్శకం మాత్రమే ఇస్తుంది. అత్యవసరంలో 112 కు కాల్ చేయండి.",
+  "w_q3": "నా డేటా ఎక్కడ నిల్వ అవుతుంది?",
+  "w_a3": "మీ పరికరంలో మాత్రమే, మీ పాస్‌వర్డ్‌తో ఎన్‌క్రిప్ట్ చేసి. మర్చిపోయిన పాస్‌వర్డ్‌ను తిరిగి పొందలేరు.",
+  "w_q4": "మరో భాషను ఎలా జోడించాలి?",
+  "w_a4": "సెట్టింగ్స్ తెరిచి AI కీని కనెక్ట్ చేసి, ఏ భాషనైనా ఎంచుకోండి లేదా టైప్ చేయండి.",
+  "w_cta": "ఈరోజే మీ ఆరోగ్యాన్ని చూసుకోండి",
+  "w_back2": "హోమ్‌కు తిరిగి",
+  "w_fe": "అత్యవసరం 112 · అంబులెన్స్ 108",
+  "w_cr": "© 2026 Seeva",
+  "w_ue": "అత్యవసరమా? 112 కు కాల్ చేయండి",
+  "w_ph": "మీకు ఎలా అనిపిస్తోందో రాయండి…",
+  "w_chk": "లక్షణాలు పరిశీలించు",
+  "w_c1": "జ్వరం",
+  "w_c2": "తలనొప్పి",
+  "w_c3": "దగ్గు",
+  "w_c4": "కడుపు నొప్పి",
+  "w_c5": "ఛాతి నొప్పి",
+  "w_qa": "త్వరగా సహాయం పొందండి",
+  "w_qas": "ఇప్పుడు మీకు అవసరమైనదానితో మొదలుపెట్టండి.",
+  "w_qa1": "ఆరోగ్యం బాగాలేదా?",
+  "w_qa2": "మందుల రిమైండర్ పెట్టండి",
+  "w_qa3": "సమీప ఆసుపత్రిని కనుగొనండి",
+  "w_qa4": "నా ల్యాబ్ నివేదిక అర్థం చేసుకోండి",
+  "w_qa5": "అత్యవసర సహాయం",
+  "w_qa6": "ఆరోగ్య ప్రశ్న అడగండి",
+  "w_lib": "ఆరోగ్య గ్రంథాలయం",
+  "w_libs": "ఒక అంశాన్ని నొక్కి సరళమైన సమాధానం పొందండి.",
+  "w_t1": "మధుమేహం",
+  "w_t2": "రక్తపోటు",
+  "w_t3": "డెంగ్యూ & మలేరియా",
+  "w_t4": "రక్తహీనత",
+  "w_t5": "గర్భధారణ",
+  "w_t6": "పిల్లల టీకాలు",
+  "w_t7": "నిద్ర",
+  "w_t8": "ఒత్తిడి & ఆందోళన",
+  "w_pt": "అందరి కోసం రూపొందింది",
+  "w_p1t": "కుటుంబాల కోసం",
+  "w_p1d": "పిల్లల ఎదుగుదల, టీకాలు, రోజువారీ ఆరోగ్యం ఒకే చోట ట్రాక్ చేయండి.",
+  "w_p2t": "వృద్ధుల కోసం",
+  "w_p2d": "మందుల రిమైండర్లు, చెకప్ ట్రాకింగ్, ఒక్క ట్యాప్‌తో అత్యవసర సహాయం.",
+  "w_p3t": "కమ్యూనిటీ ఆరోగ్య కార్యకర్తల కోసం",
+  "w_p3d": "ఇంటర్నెట్ లేకపోయినా స్థానిక భాషలో మార్గదర్శకం పంచుకోండి.",
+  "w_fp": "ఉత్పత్తి",
+  "w_fh": "సహాయం",
+  "w_svc": "సేవలు",
+  "w_ab": "మా గురించి",
+  "w_more": "ఇప్పుడే ప్రయత్నించండి",
+  "w_all": "అన్ని అంశాలు చూడండి",
+  "w_ask": "Seeva ను అడగండి",
+  "w_lsearch": "ఆరోగ్య అంశాలను వెతకండి",
+  "w_amb": "అంబులెన్స్",
+  "w_he": "అత్యవసర నంబర్లు మరియు సాధారణ ప్రశ్నలకు సమాధానాలు.",
+  "w_mis": "ప్రతి ఒక్కరికి వారు బాగా మాట్లాడే భాషలో, ఇంటర్నెట్ తక్కువగా లేదా లేకపోయినా, రోజువారీ ఆరోగ్య మార్గదర్శకం అందుబాటులోకి తేవడమే Seeva లక్ష్యం.",
+  "w_sp1t": "మీ ల్యాబ్ నివేదికను అర్థం చేసుకోండి",
+  "w_sp1d": "మీ విలువలను నమోదు చేయండి; ప్రతిదీ తక్కువా, సాధారణమా, ఎక్కువా అని సులభమైన మాటల్లో చూడండి.",
+  "w_sp2t": "ఏ మందునూ మర్చిపోకండి",
+  "w_sp2d": "రోజువారీ మందులు, టీకాలు, ఫాలో-అప్‌ల రిమైండర్లు సమయానికి మోగుతాయి — ఆఫ్‌లైన్‌లో కూడా.",
+  "w_sp3t": "మీ భాషలో మాట్లాడండి",
+  "w_sp3d": "ఒక్క ట్యాప్‌తో యాప్ మొత్తాన్ని ఇంగ్లీష్, తెలుగు, హిందీ, తమిళంలోకి మార్చండి; లేదా AI కీతో ఏ భాషనైనా జోడించండి.",
+  "w_t9": "ఫ్లూ & కోవిడ్",
+  "w_t10": "పాము కాటు",
+  "w_t11": "ఆరోగ్యకర ఆహారం",
+  "w_t12": "తగినంత నీరు",
+  "w_t13": "వ్యాయామం",
+  "w_t14": "దంత సంరక్షణ"
+};
+</script>
+<script>
+/**
+ * UI strings: Hindi (hi). Missing keys fall back to English (see t() in i18n/index.js).
+ */
+T.hi = {
+  "tag": "आपकी अपनी भाषा में स्वास्थ्य सहायता",
+  "back": "वापस",
+  "add": "जोड़ें",
+  "done": "ठीक है",
+  "what": "नाम या कारण",
+  "daily": "रोज़",
+  "none": "अभी कुछ नहीं",
+  "go": "जाँचें",
+  "send": "भेजें",
+  "saved": "सेव हो गया",
+  "disc": "Seeva सामान्य सलाह देता है, निदान नहीं। आपात स्थिति में 112 पर कॉल करें।",
+  "dsym": "बताइए आपको कैसा लग रहा है",
+  "lvl": "कम|सामान्य|ज़्यादा",
+  "hb": "हीमोग्लोबिन (g/dL)",
+  "glu": "फास्टिंग शुगर (mg/dL)",
+  "chol": "कोलेस्ट्रॉल (mg/dL)",
+  "u0": "हल्का। आराम करें, तरल पदार्थ पिएँ।",
+  "u1": "एक-दो दिन में डॉक्टर को दिखाएँ।",
+  "u2": "आपात स्थिति हो सकती है। तुरंत 112 पर कॉल करें या अस्पताल जाएँ।",
+  "nomatch": "मैं इसे पहचान नहीं पाया। तबीयत ठीक न हो तो डॉक्टर को दिखाएँ।",
+  "cond": "बुखार या वायरल संक्रमण|सिरदर्द|सर्दी या खांसी|पेट की गड़बड़ी|सीने में दर्द या साँस की तकलीफ़",
+  "book": "बुक करें",
+  "vc": "वीडियो कॉल",
+  "hosp": "नज़दीकी अस्पताल",
+  "pharm": "नज़दीकी मेडिकल स्टोर",
+  "sos": "आपातकालीन SOS",
+  "share": "मेरी लोकेशन भेजें",
+  "ht": "ऊँचाई (सेमी)",
+  "wt": "वज़न (किग्रा)",
+  "bm": "कम वज़न|स्वस्थ वज़न|ज़्यादा वज़न|मोटापा",
+  "due": "प्रसव की संभावित तारीख",
+  "wk": "सप्ताह",
+  "wint": "पानी पीने की याद दिलाएँ",
+  "off": "बंद",
+  "mood": "आज आप कैसा महसूस कर रहे हैं?",
+  "ph": "स्वास्थ्य सवाल पूछें",
+  "hello": "नमस्ते! अपने लक्षण बताइए या स्वास्थ्य सवाल पूछिए।",
+  "cat": "बुखार और दर्द में राहत|एलर्जी में राहत|संक्रमण की एंटीबायोटिक|डायबिटीज़ नियंत्रण|ओआरएस घोल",
+  "rx": "डॉक्टर या फार्मासिस्ट के बताए अनुसार ही लें और कोर्स पूरा करें।",
+  "spec": "सामान्य|बाल रोग|महिला स्वास्थ्य|हृदय",
+  "fa": "CPR:छाती के बीच में ज़ोर से और तेज़ दबाएँ, प्रति मिनट 100–120 बार, और 112 पर कॉल करें।|जलना:10 मिनट बहते पानी के नीचे ठंडा करें। बर्फ़ या मक्खन न लगाएँ।|खून बहना:साफ़ कपड़े से घाव को कसकर दबाएँ।",
+  "tips": "साबुन से बार-बार हाथ धोएँ।|रोज़ 7–8 घंटे सोएँ।|साफ़, उबला या फ़िल्टर किया पानी पिएँ।|रोज़ फल, सब्ज़ियाँ, दाल और अनाज खाएँ।|रोज़ 30 मिनट टहलें।|उदास हों तो किसी भरोसेमंद से बात करें।|घर में फिसलने वाले गलीचे हटाएँ और ग्रैब बार लगाएँ।|नियमित स्वास्थ्य जाँच कराएँ।",
+  "nov": "यह इस ब्राउज़र में या अनुमति के बिना काम नहीं करता",
+  "lg": "लॉग इन",
+  "su": "साइन अप",
+  "nm": "आपका नाम",
+  "id": "ईमेल या फ़ोन",
+  "pw": "पासवर्ड",
+  "gs": "गेस्ट के रूप में जारी रखें",
+  "out": "लॉग आउट",
+  "bad": "विवरण जाँचकर फिर कोशिश करें",
+  "ex": "यह खाता पहले से मौजूद है",
+  "wl": "स्वागत है",
+  "f": "AI लक्षण जाँच|ऑनलाइन डॉक्टर परामर्श|नज़दीकी अस्पताल|मेडिकल रिपोर्ट सरल भाषा में|पर्चे की व्याख्या|वॉइस सहायता|स्थानीय भाषा समर्थन|आपातकालीन SOS|प्राथमिक उपचार गाइड|दवा रिमाइंडर|टीकाकरण रिमाइंडर|अपॉइंटमेंट बुकिंग|स्वास्थ्य रिकॉर्ड|टेलीमेडिसिन|स्वास्थ्य शिक्षा|गर्भावस्था देखभाल|बच्चे का स्वास्थ्य ट्रैकिंग|बुजुर्गों की देखभाल|पोषण सलाह|पानी रिमाइंडर|मानसिक स्वास्थ्य सहायता|रोग रोकथाम सुझाव|फॉलो-अप रिमाइंडर|AI स्वास्थ्य चैटबॉट|व्यक्तिगत स्वास्थ्य डैशबोर्ड",
+  "pwr": "कम से कम 8 अक्षर, एक अक्षर और एक संख्या रखें",
+  "cp": "पासवर्ड की पुष्टि करें",
+  "pwm": "पासवर्ड मेल नहीं खाते",
+  "bad2": "ईमेल/फ़ोन या पासवर्ड गलत है",
+  "lockm": "बहुत ज़्यादा कोशिशें। {n} सेकंड बाद फिर कोशिश करें",
+  "idle": "15 मिनट निष्क्रिय रहने पर लॉग आउट हो गया",
+  "shw": "दिखाएँ",
+  "hid": "छिपाएँ",
+  "gnote": "गेस्ट का डेटा सेव नहीं होता",
+  "priv": "आपका डेटा इस डिवाइस पर आपके पासवर्ड से एन्क्रिप्ट होता है। भूला हुआ पासवर्ड वापस नहीं मिल सकता।",
+  "wc": "वापसी पर स्वागत है",
+  "nh": "होम",
+  "nc": "चैट",
+  "nr": "रिमाइंडर",
+  "ns": "SOS",
+  "nst": "सेटिंग्स",
+  "srch": "फ़ीचर खोजें",
+  "cg0": "देखभाल व परामर्श",
+  "cg1": "आपातकाल",
+  "cg2": "रिमाइंडर",
+  "cg3": "रिकॉर्ड व टूल्स",
+  "cg4": "स्वास्थ्य",
+  "cg5": "भाषा व AI",
+  "cn": "कनेक्टेड",
+  "lkd": "लॉक है",
+  "ncn": "कनेक्ट नहीं",
+  "s1": "प्रदाता चुनें",
+  "s2": "अपनी API कुंजी डालें",
+  "s3": "कैसे सहेजें",
+  "m1": "सिर्फ़ मेमोरी में",
+  "m2": "यह टैब",
+  "m3": "एन्क्रिप्टेड",
+  "pp": "पासफ़्रेज़",
+  "svk": "कुंजी सहेजें",
+  "tst": "कनेक्शन जाँचें",
+  "unl": "अनलॉक",
+  "fgt": "कुंजी हटाएँ",
+  "adv": "उन्नत",
+  "ssn": "आपकी कुंजी सिर्फ़ चुने हुए प्रदाता को जाती है और लॉग आउट पर मिट जाती है। कम सीमा वाली कुंजी इस्तेमाल करें।",
+  "hst": "प्रीव्यू पेज बाहरी अनुरोध रोकते हैं। डाउनलोड की फ़ाइल खोलें या होस्ट करें (Netlify, GitHub Pages)।",
+  "lgc": "ऊपर के मेनू से कोई भी भाषा चुनें। नई भाषाएँ आपकी AI कुंजी से एक बार अनुवादित होकर इस डिवाइस पर सहेजी जाती हैं।",
+  "lgp": "कोई भी भाषा लिखें",
+  "tra": "ऐप अनुवाद करें",
+  "ai": "AI और भाषाएँ",
+  "needai": "इस भाषा में अनुवाद के लिए ⚙️ सेटिंग्स में AI कुंजी जोड़ें",
+  "kw": "पानी",
+  "kn": "अगला",
+  "kp": "लंबित",
+  "emq": "यह आपातकाल हो तो तुरंत 112 पर कॉल करें।",
+  "av1": "अंग्रेज़ी, तेलुगु, हिन्दी और तमिल में ऑफ़लाइन काम करता है",
+  "av2": "आपका डेटा आपके डिवाइस पर एन्क्रिप्ट रहता है",
+  "av3": "आपातकालीन टूल एक टैप दूर",
+  "w_n1": "सुविधाएँ",
+  "w_n2": "कैसे काम करता है",
+  "w_n3": "भाषाएँ",
+  "w_n4": "सुरक्षा",
+  "w_n5": "प्रश्न",
+  "w_eb": "मुफ़्त · निजी · ऑफ़लाइन",
+  "w_cta1": "मुफ़्त शुरू करें",
+  "w_h": "आपकी अपनी भाषा में स्वास्थ्य मार्गदर्शन",
+  "w_s": "लक्षण जाँचें, लैब रिपोर्ट समझें, दवा के रिमाइंडर लगाएँ और आपातकालीन मदद पाएँ — अंग्रेज़ी, तेलुगु, हिन्दी, तमिल और अन्य भाषाओं में। मुफ़्त, निजी और ऑफ़लाइन चलता है।",
+  "w_v1": "स्वास्थ्य टूल",
+  "w_v2": "अंतर्निहित भाषाएँ",
+  "w_v3": "आपके डिवाइस पर संग्रहीत",
+  "w_v4": "विज्ञापन या ट्रैकर",
+  "w_ft": "रोज़मर्रा की देखभाल के लिए सब कुछ",
+  "w_fs": "परिवारों को सबसे ज़्यादा ज़रूरी टूल, एक ही जगह।",
+  "w_d0": "लक्षण जाँचें, स्वास्थ्य सहायक से पूछें, अपॉइंटमेंट बुक करें और वीडियो परामर्श शुरू करें।",
+  "w_d1": "एक टैप में आपातकालीन कॉल, लोकेशन साझा करना और प्राथमिक उपचार की जानकारी।",
+  "w_d2": "दवा, टीका, फ़ॉलो-अप या पानी — कुछ भी न भूलें।",
+  "w_d3": "स्वास्थ्य रिकॉर्ड रखें, लैब रिपोर्ट आसान भाषा में समझें, पर्चे समझें और बच्चे की वृद्धि ट्रैक करें।",
+  "w_d4": "पोषण, मानसिक स्वास्थ्य, बुज़ुर्गों की देखभाल, गर्भावस्था और रोकथाम के सुझाव।",
+  "w_d5": "पूरे ऐप को अपनी भाषा में बदलें। अपनी AI कुंजी से कोई भी भाषा जोड़ें।",
+  "w_hw": "कैसे काम करता है",
+  "w_h1t": "मुफ़्त खाता बनाएँ",
+  "w_h1d": "आपका खाता और डेटा आपके डिवाइस पर ही रहता है।",
+  "w_h2t": "अपनी भाषा चुनें",
+  "w_h2d": "पूरा ऐप तुरंत बदल जाता है।",
+  "w_h3t": "ज़रूरी टूल इस्तेमाल करें",
+  "w_h3d": "लक्षण, रिमाइंडर, रिकॉर्ड और आपातकालीन मदद।",
+  "w_lt": "हर जगह आपकी भाषा",
+  "w_ld": "अंग्रेज़ी, तेलुगु, हिन्दी और तमिल ऑफ़लाइन चलते हैं। किसी भी अन्य भाषा के लिए अपनी AI कुंजी जोड़ें।",
+  "w_sct": "निजता को ध्यान में रखकर बना",
+  "w_sa": "आपका डेटा आपके पासवर्ड से आपके डिवाइस पर एन्क्रिप्ट रहता है।",
+  "w_sb": "कोई विज्ञापन नहीं, कोई ट्रैकिंग नहीं, कुछ भी बेचा नहीं जाता।",
+  "w_sc": "AI वैकल्पिक है और सिर्फ़ आपकी अपनी कुंजी इस्तेमाल करता है।",
+  "w_sd": "सिर्फ़ सामान्य मार्गदर्शन, चिकित्सा उपकरण नहीं।",
+  "w_faq": "अक्सर पूछे जाने वाले प्रश्न",
+  "w_q1": "क्या Seeva मुफ़्त है?",
+  "w_a1": "हाँ। सभी अंतर्निहित टूल मुफ़्त हैं और बिना इंटरनेट के चलते हैं।",
+  "w_q2": "क्या यह डॉक्टर की जगह लेता है?",
+  "w_a2": "नहीं। Seeva सिर्फ़ सामान्य मार्गदर्शन देता है। आपातकाल में 112 पर कॉल करें।",
+  "w_q3": "मेरा डेटा कहाँ सहेजा जाता है?",
+  "w_a3": "सिर्फ़ आपके डिवाइस पर, आपके पासवर्ड से एन्क्रिप्ट करके। भूला हुआ पासवर्ड वापस नहीं मिल सकता।",
+  "w_q4": "दूसरी भाषा कैसे जोड़ूँ?",
+  "w_a4": "सेटिंग्स खोलें, AI कुंजी जोड़ें, फिर कोई भी भाषा चुनें या लिखें।",
+  "w_cta": "आज ही अपनी सेहत का ध्यान रखें",
+  "w_back2": "होम पर वापस",
+  "w_fe": "आपातकाल 112 · एम्बुलेंस 108",
+  "w_cr": "© 2026 Seeva",
+  "w_ue": "आपातकाल? 112 पर कॉल करें",
+  "w_ph": "बताइए आपको कैसा लग रहा है…",
+  "w_chk": "लक्षण जाँचें",
+  "w_c1": "बुखार",
+  "w_c2": "सिरदर्द",
+  "w_c3": "खांसी",
+  "w_c4": "पेट दर्द",
+  "w_c5": "सीने में दर्द",
+  "w_qa": "तुरंत मदद पाएँ",
+  "w_qas": "अभी जो चाहिए उससे शुरू करें।",
+  "w_qa1": "तबीयत ठीक नहीं?",
+  "w_qa2": "दवा का रिमाइंडर लगाएँ",
+  "w_qa3": "नज़दीकी अस्पताल खोजें",
+  "w_qa4": "मेरी लैब रिपोर्ट समझें",
+  "w_qa5": "आपातकालीन मदद",
+  "w_qa6": "स्वास्थ्य सवाल पूछें",
+  "w_lib": "स्वास्थ्य पुस्तकालय",
+  "w_libs": "किसी विषय को छूएँ और आसान भाषा में जवाब पाएँ।",
+  "w_t1": "डायबिटीज़",
+  "w_t2": "ब्लड प्रेशर",
+  "w_t3": "डेंगू व मलेरिया",
+  "w_t4": "एनीमिया",
+  "w_t5": "गर्भावस्था",
+  "w_t6": "बच्चों के टीके",
+  "w_t7": "नींद",
+  "w_t8": "तनाव व चिंता",
+  "w_pt": "सबके लिए बनाया गया",
+  "w_p1t": "परिवारों के लिए",
+  "w_p1d": "बच्चे की वृद्धि, टीके और रोज़मर्रा की सेहत एक जगह ट्रैक करें।",
+  "w_p2t": "बुज़ुर्गों के लिए",
+  "w_p2d": "दवा रिमाइंडर, जाँच की ट्रैकिंग और एक टैप में आपातकालीन मदद।",
+  "w_p3t": "सामुदायिक स्वास्थ्य कार्यकर्ताओं के लिए",
+  "w_p3d": "इंटरनेट के बिना भी स्थानीय भाषा में मार्गदर्शन साझा करें।",
+  "w_fp": "उत्पाद",
+  "w_fh": "सहायता",
+  "w_svc": "सेवाएँ",
+  "w_ab": "हमारे बारे में",
+  "w_more": "अभी आज़माएँ",
+  "w_all": "सभी विषय देखें",
+  "w_ask": "Seeva से पूछें",
+  "w_lsearch": "स्वास्थ्य विषय खोजें",
+  "w_amb": "एम्बुलेंस",
+  "w_he": "आपातकालीन नंबर और आम सवालों के जवाब।",
+  "w_mis": "Seeva का उद्देश्य है कि हर किसी को रोज़मर्रा की स्वास्थ्य जानकारी उसकी अपनी भाषा में मिले, चाहे इंटरनेट कम हो या बिल्कुल न हो।",
+  "w_sp1t": "अपनी लैब रिपोर्ट समझें",
+  "w_sp1d": "अपने मान दर्ज करें और आसान शब्दों में देखें कि हर एक कम, सामान्य या ज़्यादा है।",
+  "w_sp2t": "कोई दवा न छूटे",
+  "w_sp2d": "रोज़ की दवा, टीके और फ़ॉलो-अप के रिमाइंडर समय पर बजते हैं — ऑफ़लाइन भी।",
+  "w_sp3t": "अपनी भाषा में बात करें",
+  "w_sp3d": "एक टैप में पूरे ऐप को अंग्रेज़ी, तेलुगु, हिन्दी या तमिल में बदलें, या AI कुंजी से कोई भी भाषा जोड़ें।",
+  "w_t9": "फ्लू व कोविड",
+  "w_t10": "साँप का काटना",
+  "w_t11": "सेहतमंद खान-पान",
+  "w_t12": "पानी पीना",
+  "w_t13": "व्यायाम",
+  "w_t14": "दाँतों की देखभाल"
+};
+</script>
+<script>
+/**
+ * UI strings: Tamil (ta). Missing keys fall back to English (see t() in i18n/index.js).
+ */
+T.ta = {
+  "tag": "உங்கள் மொழியில் சுகாதார உதவி",
+  "back": "பின்",
+  "add": "சேர்",
+  "done": "சரி",
+  "what": "பெயர் அல்லது காரணம்",
+  "daily": "தினமும்",
+  "none": "இன்னும் எதுவும் இல்லை",
+  "go": "சோதி",
+  "send": "அனுப்பு",
+  "saved": "சேமிக்கப்பட்டது",
+  "disc": "Seeva பொதுவான வழிகாட்டுதல் மட்டுமே தரும், நோய் கண்டறிதல் அல்ல. அவசரத்தில் 112 ஐ அழைக்கவும்.",
+  "dsym": "உங்களுக்கு எப்படி இருக்கிறது என்று எழுதுங்கள்",
+  "lvl": "குறைவு|இயல்பு|அதிகம்",
+  "hb": "ஹீமோகுளோபின் (g/dL)",
+  "glu": "வெறும் வயிற்று சர்க்கரை (mg/dL)",
+  "chol": "கொலஸ்ட்ரால் (mg/dL)",
+  "u0": "லேசானது. ஓய்வெடுங்கள், திரவம் அருந்துங்கள்.",
+  "u1": "ஒரு இரண்டு நாட்களில் மருத்துவரைப் பாருங்கள்.",
+  "u2": "அவசரமாக இருக்கலாம். உடனே 112 ஐ அழைக்கவும் அல்லது மருத்துவமனைக்குச் செல்லுங்கள்.",
+  "nomatch": "இதைப் புரிந்துகொள்ள முடியவில்லை. உடல்நிலை சரியில்லை என்றால் மருத்துவரைப் பாருங்கள்.",
+  "cond": "காய்ச்சல் அல்லது வைரஸ் தொற்று|தலைவலி|சளி அல்லது இருமல்|வயிற்றுக் கோளாறு|நெஞ்சு வலி அல்லது மூச்சுத் திணறல்",
+  "book": "முன்பதிவு",
+  "vc": "வீடியோ அழைப்பு",
+  "hosp": "அருகிலுள்ள மருத்துவமனைகள்",
+  "pharm": "அருகிலுள்ள மருந்தகங்கள்",
+  "sos": "அவசர SOS",
+  "share": "என் இருப்பிடத்தைப் பகிர்",
+  "ht": "உயரம் (செ.மீ)",
+  "wt": "எடை (கிலோ)",
+  "bm": "எடை குறைவு|ஆரோக்கியமான எடை|அதிக எடை|உடல் பருமன்",
+  "due": "எதிர்பார்க்கும் பிரசவ தேதி",
+  "wk": "வாரங்கள்",
+  "wint": "தண்ணீர் குடிக்க நினைவூட்டு",
+  "off": "அணை",
+  "mood": "இன்று எப்படி உணர்கிறீர்கள்?",
+  "ph": "சுகாதாரக் கேள்வி கேளுங்கள்",
+  "hello": "வணக்கம்! உங்கள் அறிகுறிகளைச் சொல்லுங்கள் அல்லது கேள்வி கேளுங்கள்.",
+  "cat": "காய்ச்சல், வலி நிவாரணம்|ஒவ்வாமை நிவாரணம்|தொற்றுக்கான நுண்ணுயிர்க்கொல்லி|சர்க்கரை கட்டுப்பாடு|ORS கரைசல்",
+  "rx": "மருத்துவர் அல்லது மருந்தாளர் சொன்னபடியே எடுத்து, முழு கோர்சையும் முடியுங்கள்.",
+  "spec": "பொது|குழந்தை|மகளிர் நலம்|இதயம்",
+  "fa": "CPR:மார்பின் நடுவில் வேகமாக, அழுத்தமாக நிமிடத்திற்கு 100–120 முறை அழுத்துங்கள், 112 ஐ அழைக்கவும்.|தீக்காயம்:10 நிமிடம் ஓடும் நீரில் குளிர்விக்கவும். ஐஸ் அல்லது வெண்ணெய் தடவாதீர்கள்.|இரத்தப்போக்கு:சுத்தமான துணியால் காயத்தை இறுக்கி அழுத்துங்கள்.",
+  "tips": "சோப்பால் அடிக்கடி கை கழுவுங்கள்.|தினமும் 7–8 மணி நேரம் தூங்குங்கள்.|சுத்தமான, காய்ச்சிய நீரைக் குடியுங்கள்.|தினமும் பழம், காய்கறி, பருப்பு, தானியம் உண்ணுங்கள்.|தினமும் 30 நிமிடம் நடக்கவும்.|மனம் சோர்ந்தால் நம்பிக்கையானவரிடம் பேசுங்கள்.|வீட்டில் வழுக்கும் விரிப்புகளை அகற்றி பிடிமானம் பொருத்துங்கள்.|தொடர்ந்து உடல்நலப் பரிசோதனை செய்யுங்கள்.",
+  "nov": "இந்த உலாவியில் அல்லது அனுமதி இல்லாமல் செயல்படாது",
+  "lg": "உள்நுழை",
+  "su": "பதிவு செய்",
+  "nm": "உங்கள் பெயர்",
+  "id": "மின்னஞ்சல் அல்லது தொலைபேசி",
+  "pw": "கடவுச்சொல்",
+  "gs": "விருந்தினராகத் தொடர்",
+  "out": "வெளியேறு",
+  "bad": "விவரங்களைச் சரிபார்த்து மீண்டும் முயலுங்கள்",
+  "ex": "இந்தக் கணக்கு ஏற்கனவே உள்ளது",
+  "wl": "வரவேற்கிறோம்",
+  "f": "AI அறிகுறி சோதனை|ஆன்லைன் மருத்துவ ஆலோசனை|அருகிலுள்ள மருத்துவமனைகள்|மருத்துவ அறிக்கை எளிமை|மருந்துச் சீட்டு விளக்கம்|குரல் உதவி|உள்ளூர் மொழி ஆதரவு|அவசர SOS|முதலுதவி வழிகாட்டி|மருந்து நினைவூட்டல்|தடுப்பூசி நினைவூட்டல்|முன்பதிவு|சுகாதாரப் பதிவு|டெலிமெடிசின்|சுகாதாரக் கல்வி|கர்ப்ப கால பராமரிப்பு|குழந்தை சுகாதாரக் கண்காணிப்பு|முதியோர் பராமரிப்பு|ஊட்டச்சத்து ஆலோசனை|தண்ணீர் நினைவூட்டல்|மனநல ஆதரவு|நோய் தடுப்பு குறிப்புகள்|தொடர் சிகிச்சை நினைவூட்டல்|AI சுகாதார சாட்பாட்|தனிப்பட்ட சுகாதார டாஷ்போர்டு",
+  "pwr": "குறைந்தது 8 எழுத்துகள், ஒரு எழுத்து மற்றும் ஒரு எண் இருக்க வேண்டும்",
+  "cp": "கடவுச்சொல்லை உறுதிப்படுத்தவும்",
+  "pwm": "கடவுச்சொற்கள் பொருந்தவில்லை",
+  "bad2": "மின்னஞ்சல்/தொலைபேசி அல்லது கடவுச்சொல் தவறு",
+  "lockm": "அதிக முயற்சிகள். {n} வினாடிகளுக்குப் பின் முயலுங்கள்",
+  "idle": "15 நிமிட செயலற்ற நிலைக்குப் பின் வெளியேற்றப்பட்டது",
+  "shw": "காட்டு",
+  "hid": "மறை",
+  "gnote": "விருந்தினர் தரவு சேமிக்கப்படாது",
+  "priv": "உங்கள் தரவு இந்த சாதனத்தில் உங்கள் கடவுச்சொல்லால் குறியாக்கப்படுகிறது. மறந்த கடவுச்சொல்லை மீட்க முடியாது.",
+  "wc": "மீண்டும் வருக",
+  "nh": "முகப்பு",
+  "nc": "அரட்டை",
+  "nr": "நினைவூட்டல்",
+  "ns": "SOS",
+  "nst": "அமைப்புகள்",
+  "srch": "அம்சங்களைத் தேடு",
+  "cg0": "பராமரிப்பு & ஆலோசனை",
+  "cg1": "அவசரம்",
+  "cg2": "நினைவூட்டல்கள்",
+  "cg3": "பதிவுகள் & கருவிகள்",
+  "cg4": "நலவாழ்வு",
+  "cg5": "மொழி & AI",
+  "cn": "இணைக்கப்பட்டது",
+  "lkd": "பூட்டப்பட்டது",
+  "ncn": "இணைக்கப்படவில்லை",
+  "s1": "வழங்குநரைத் தேர்ந்தெடுக்கவும்",
+  "s2": "உங்கள் API விசையை இடுங்கள்",
+  "s3": "எப்படி சேமிப்பது",
+  "m1": "நினைவகத்தில் மட்டும்",
+  "m2": "இந்த தாவல்",
+  "m3": "குறியாக்கம்",
+  "pp": "கடவுச்சொற்றொடர்",
+  "svk": "விசையைச் சேமி",
+  "tst": "இணைப்பைச் சோதி",
+  "unl": "திறக்க",
+  "fgt": "விசையை நீக்கு",
+  "adv": "மேம்பட்ட",
+  "ssn": "உங்கள் விசை நீங்கள் தேர்ந்த வழங்குநருக்கு மட்டுமே செல்லும்; வெளியேறும்போது அழிக்கப்படும். குறைந்த வரம்புள்ள விசையைப் பயன்படுத்துங்கள்.",
+  "hst": "முன்னோட்டப் பக்கங்கள் வெளி கோரிக்கைகளைத் தடுக்கும். பதிவிறக்கிய கோப்பைத் திறக்கவும் அல்லது ஹோஸ்ட் செய்யவும் (Netlify, GitHub Pages).",
+  "lgc": "மேலே உள்ள மெனுவிலிருந்து எந்த மொழியையும் தேர்ந்தெடுக்கவும். புதிய மொழிகள் உங்கள் AI விசையால் ஒருமுறை மொழிபெயர்க்கப்பட்டு இந்த சாதனத்தில் சேமிக்கப்படும்.",
+  "lgp": "எந்த மொழியையும் தட்டச்சு செய்க",
+  "tra": "பயன்பாட்டை மொழிபெயர்",
+  "ai": "AI மற்றும் மொழிகள்",
+  "needai": "இந்த மொழியில் மொழிபெயர்க்க ⚙️ அமைப்புகளில் AI விசையைச் சேர்க்கவும்",
+  "kw": "தண்ணீர்",
+  "kn": "அடுத்து",
+  "kp": "நிலுவை",
+  "emq": "இது அவசரமாக இருந்தால் உடனே 112 ஐ அழைக்கவும்.",
+  "av1": "ஆங்கிலம், தெலுங்கு, இந்தி, தமிழில் ஆஃப்லைனில் இயங்கும்",
+  "av2": "உங்கள் தரவு உங்கள் சாதனத்தில் குறியாக்கம் செய்யப்படுகிறது",
+  "av3": "அவசரக் கருவிகள் ஒரு தொடுதல் தொலைவில்",
+  "w_n1": "அம்சங்கள்",
+  "w_n2": "எப்படி செயல்படுகிறது",
+  "w_n3": "மொழிகள்",
+  "w_n4": "பாதுகாப்பு",
+  "w_n5": "கேள்விகள்",
+  "w_eb": "இலவசம் · தனிப்பட்டது · ஆஃப்லைன்",
+  "w_cta1": "இலவசமாகத் தொடங்குங்கள்",
+  "w_h": "உங்கள் மொழியில் சுகாதார வழிகாட்டுதல்",
+  "w_s": "அறிகுறிகளைச் சோதியுங்கள், ஆய்வக அறிக்கைகளைப் புரிந்துகொள்ளுங்கள், மருந்து நினைவூட்டல்களை அமையுங்கள், அவசர உதவி பெறுங்கள் — ஆங்கிலம், தெலுங்கு, இந்தி, தமிழ் மற்றும் பல மொழிகளில். இலவசம், தனிப்பட்டது, ஆஃப்லைனிலும் இயங்கும்.",
+  "w_v1": "சுகாதாரக் கருவிகள்",
+  "w_v2": "உள்ளடங்கிய மொழிகள்",
+  "w_v3": "உங்கள் சாதனத்திலேயே சேமிப்பு",
+  "w_v4": "விளம்பரங்கள் அல்லது டிராக்கர்கள்",
+  "w_ft": "அன்றாட பராமரிப்புக்கு எல்லாம்",
+  "w_fs": "குடும்பங்களுக்கு மிகவும் தேவையான கருவிகள் ஒரே இடத்தில்.",
+  "w_d0": "அறிகுறிகளைச் சோதியுங்கள், சுகாதார உதவியாளரிடம் கேளுங்கள், முன்பதிவு செய்யுங்கள், வீடியோ ஆலோசனை தொடங்குங்கள்.",
+  "w_d1": "ஒரே தொடுதலில் அவசர அழைப்பு, இருப்பிடப் பகிர்வு, முதலுதவி வழிகாட்டி.",
+  "w_d2": "மருந்து, தடுப்பூசி, தொடர் சிகிச்சை, தண்ணீர் — எதையும் தவறவிடாதீர்கள்.",
+  "w_d3": "சுகாதாரப் பதிவுகளை வைத்திருங்கள், ஆய்வக அறிக்கைகளை எளிதாகப் புரிந்துகொள்ளுங்கள், மருந்துச் சீட்டுகளை அறியுங்கள், குழந்தை வளர்ச்சியைக் கண்காணியுங்கள்.",
+  "w_d4": "ஊட்டச்சத்து, மனநலம், முதியோர் பராமரிப்பு, கர்ப்பகாலம், நோய் தடுப்பு குறிப்புகள்.",
+  "w_d5": "முழு செயலியையும் உங்கள் மொழிக்கு மாற்றுங்கள். உங்கள் AI விசையால் எந்த மொழியையும் சேர்க்கலாம்.",
+  "w_hw": "எப்படி செயல்படுகிறது",
+  "w_h1t": "இலவசக் கணக்கை உருவாக்குங்கள்",
+  "w_h1d": "உங்கள் கணக்கும் தரவும் உங்கள் சாதனத்திலேயே இருக்கும்.",
+  "w_h2t": "உங்கள் மொழியைத் தேர்ந்தெடுங்கள்",
+  "w_h2d": "முழு செயலியும் உடனே மாறும்.",
+  "w_h3t": "தேவையான கருவிகளைப் பயன்படுத்துங்கள்",
+  "w_h3d": "அறிகுறிகள், நினைவூட்டல்கள், பதிவுகள், அவசர உதவி.",
+  "w_lt": "எங்கும் உங்கள் மொழி",
+  "w_ld": "ஆங்கிலம், தெலுங்கு, இந்தி, தமிழ் ஆஃப்லைனில் இயங்கும். மற்ற மொழிகளுக்கு உங்கள் AI விசையை இணையுங்கள்.",
+  "w_sct": "தனியுரிமைக்காக வடிவமைக்கப்பட்டது",
+  "w_sa": "உங்கள் தரவு உங்கள் கடவுச்சொல்லால் உங்கள் சாதனத்தில் குறியாக்கப்படுகிறது.",
+  "w_sb": "விளம்பரங்கள் இல்லை, கண்காணிப்பு இல்லை, எதுவும் விற்கப்படாது.",
+  "w_sc": "AI விருப்பத்திற்குரியது, உங்கள் சொந்த விசையை மட்டுமே பயன்படுத்தும்.",
+  "w_sd": "பொது வழிகாட்டுதல் மட்டுமே, மருத்துவ சாதனம் அல்ல.",
+  "w_faq": "அடிக்கடி கேட்கப்படும் கேள்விகள்",
+  "w_q1": "Seeva இலவசமா?",
+  "w_a1": "ஆம். எல்லா உள்ளடங்கிய கருவிகளும் இலவசம், இணையம் இல்லாமலும் இயங்கும்.",
+  "w_q2": "இது மருத்துவருக்கு மாற்றா?",
+  "w_a2": "இல்லை. Seeva பொது வழிகாட்டுதல் மட்டுமே தரும். அவசரத்தில் 112 ஐ அழைக்கவும்.",
+  "w_q3": "என் தரவு எங்கே சேமிக்கப்படுகிறது?",
+  "w_a3": "உங்கள் சாதனத்தில் மட்டும், உங்கள் கடவுச்சொல்லால் குறியாக்கம் செய்யப்பட்டு. மறந்த கடவுச்சொல்லை மீட்க முடியாது.",
+  "w_q4": "வேறு மொழியை எப்படிச் சேர்ப்பது?",
+  "w_a4": "அமைப்புகளைத் திறந்து AI விசையை இணைத்து, எந்த மொழியையும் தேர்ந்தெடுக்கவும் அல்லது தட்டச்சு செய்யவும்.",
+  "w_cta": "இன்றே உங்கள் உடல்நலத்தைக் கவனியுங்கள்",
+  "w_back2": "முகப்புக்குத் திரும்பு",
+  "w_fe": "அவசரம் 112 · ஆம்புலன்ஸ் 108",
+  "w_cr": "© 2026 Seeva",
+  "w_ue": "அவசரமா? 112 ஐ அழைக்கவும்",
+  "w_ph": "உங்களுக்கு எப்படி இருக்கிறது என்று எழுதுங்கள்…",
+  "w_chk": "அறிகுறிகளைச் சோதி",
+  "w_c1": "காய்ச்சல்",
+  "w_c2": "தலைவலி",
+  "w_c3": "இருமல்",
+  "w_c4": "வயிற்று வலி",
+  "w_c5": "நெஞ்சு வலி",
+  "w_qa": "விரைவாக உதவி பெறுங்கள்",
+  "w_qas": "இப்போது உங்களுக்குத் தேவையானதிலிருந்து தொடங்குங்கள்.",
+  "w_qa1": "உடல்நிலை சரியில்லையா?",
+  "w_qa2": "மருந்து நினைவூட்டல் அமையுங்கள்",
+  "w_qa3": "அருகிலுள்ள மருத்துவமனையைக் கண்டறியுங்கள்",
+  "w_qa4": "என் ஆய்வக அறிக்கையைப் புரிந்துகொள்ளுங்கள்",
+  "w_qa5": "அவசர உதவி",
+  "w_qa6": "சுகாதாரக் கேள்வி கேளுங்கள்",
+  "w_lib": "சுகாதார நூலகம்",
+  "w_libs": "ஒரு தலைப்பைத் தொட்டு எளிய பதிலைப் பெறுங்கள்.",
+  "w_t1": "நீரிழிவு",
+  "w_t2": "இரத்த அழுத்தம்",
+  "w_t3": "டெங்கு & மலேரியா",
+  "w_t4": "இரத்தசோகை",
+  "w_t5": "கர்ப்பம்",
+  "w_t6": "குழந்தை தடுப்பூசி",
+  "w_t7": "தூக்கம்",
+  "w_t8": "மன அழுத்தம் & பதற்றம்",
+  "w_pt": "அனைவருக்குமாக உருவாக்கப்பட்டது",
+  "w_p1t": "குடும்பங்களுக்கு",
+  "w_p1d": "குழந்தை வளர்ச்சி, தடுப்பூசி, அன்றாட உடல்நலத்தை ஒரே இடத்தில் கண்காணியுங்கள்.",
+  "w_p2t": "முதியோருக்கு",
+  "w_p2d": "மருந்து நினைவூட்டல், பரிசோதனை கண்காணிப்பு, ஒரே தொடுதலில் அவசர உதவி.",
+  "w_p3t": "சமூக சுகாதாரப் பணியாளர்களுக்கு",
+  "w_p3d": "இணையம் இல்லாவிட்டாலும் உள்ளூர் மொழியில் வழிகாட்டுதலைப் பகிருங்கள்.",
+  "w_fp": "தயாரிப்பு",
+  "w_fh": "உதவி",
+  "w_svc": "சேவைகள்",
+  "w_ab": "எங்களைப் பற்றி",
+  "w_more": "இப்போதே முயலுங்கள்",
+  "w_all": "அனைத்து தலைப்புகளையும் காண்க",
+  "w_ask": "Seeva-விடம் கேளுங்கள்",
+  "w_lsearch": "சுகாதாரத் தலைப்புகளைத் தேடுங்கள்",
+  "w_amb": "ஆம்புலன்ஸ்",
+  "w_he": "அவசர எண்கள் மற்றும் பொதுவான கேள்விகளுக்கான பதில்கள்.",
+  "w_mis": "ஒவ்வொருவருக்கும், இணையம் குறைவாக அல்லது இல்லாவிட்டாலும், அன்றாட சுகாதார வழிகாட்டுதலை அவர்கள் நன்கு பேசும் மொழியில் கிடைக்கச் செய்வதே Seeva-வின் நோக்கம்.",
+  "w_sp1t": "உங்கள் ஆய்வக அறிக்கையைப் புரிந்துகொள்ளுங்கள்",
+  "w_sp1d": "உங்கள் மதிப்புகளை உள்ளிட்டு, ஒவ்வொன்றும் குறைவா, இயல்பா, அதிகமா என்பதை எளிய சொற்களில் காணுங்கள்.",
+  "w_sp2t": "எந்த மருந்தையும் தவறவிடாதீர்கள்",
+  "w_sp2d": "தினசரி மருந்து, தடுப்பூசி, தொடர் சிகிச்சை நினைவூட்டல்கள் சரியான நேரத்தில் ஒலிக்கும் — ஆஃப்லைனிலும்.",
+  "w_sp3t": "உங்கள் மொழியில் பேசுங்கள்",
+  "w_sp3d": "ஒரே தொடுதலில் முழு செயலியையும் ஆங்கிலம், தெலுங்கு, இந்தி, தமிழுக்கு மாற்றுங்கள்; அல்லது AI விசையால் எந்த மொழியையும் சேர்க்கவும்.",
+  "w_t9": "காய்ச்சல் & கோவிட்",
+  "w_t10": "பாம்புக்கடி",
+  "w_t11": "ஆரோக்கிய உணவு",
+  "w_t12": "தண்ணீர் குடித்தல்",
+  "w_t13": "உடற்பயிற்சி",
+  "w_t14": "பல் பராமரிப்பு"
+};
+</script>
+<script>
+/**
+ * App state: per-user data object S, session user UK, data key DK, current language and page.
+ */
+const D0=()=>({rem:[],rec:[],kid:[],water:{},mood:[],due:"",chk:{},wint:0,wlast:0,bmi:""});let UK="",DK=null,S=D0();const loadS=()=>{S=Object.assign(D0(),sg("seeva_u_"+UK,{}))};const hp=s=>{let h=5381;for(const c of s)h=(h*33+c.charCodeAt(0))>>>0;return String(h)};
+let pt=0;const save=()=>{if(!UK||UK==="guest"||!DK)return;clearTimeout(pt);pt=setTimeout(persist,60)};
+let lang=sg("seeva_lang","en"),cur=0,CH=[];{const c=sg("seeva_tr",{});for(const k in c){T[k]=c[k];if(c[k]._n)L[k]=c[k]._n}}if(!L[lang]||!T[lang])lang="en";
+</script>
+<script>
+/**
+ * Voice: speech recognition (mic) and speech synthesis (say) using browser APIs.
+ */
+function mic(id,fn){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast(t("nov"));try{const r=new R();r.lang=SR[lang]||lang;r.onresult=e=>{$("#"+id).value=e.results[0][0].transcript;fn&&fn()};r.onerror=()=>toast(t("nov"));r.start()}catch(e){toast(t("nov"))}}
+function say(x){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang=SR[lang]||lang;speechSynthesis.speak(u)}catch(e){}}
+</script>
+<script>
+/**
+ * Offline health Q&A knowledge base: [regex, en, te, hi, ta] answers used by the chatbot without any AI key.
+ */
+const LI={en:1,te:2,hi:3,ta:4};
+const KB=[
+[/diabet|sugar|షుగర్|మధుమేహ|डायबिटीज|मधुमेह|சர்க்கரை|நீரிழிவு/i,"Diabetes: eat less sugar and white rice, walk daily, check blood sugar regularly and take medicines as prescribed. Very high thirst, frequent urination or tiredness needs a doctor visit.","మధుమేహం: చక్కెర, తెల్ల అన్నం తగ్గించండి, రోజూ నడవండి, షుగర్ తరచుగా పరీక్షించుకోండి, మందులు డాక్టర్ చెప్పినట్లే వాడండి. విపరీతమైన దాహం, తరచూ మూత్రం, నీరసం ఉంటే డాక్టర్‌ను కలవండి.","डायबिटीज़: चीनी और सफ़ेद चावल कम करें, रोज़ टहलें, शुगर की नियमित जाँच करें और दवा डॉक्टर के अनुसार लें। बहुत प्यास, बार-बार पेशाब या थकान हो तो डॉक्टर को दिखाएँ।","நீரிழிவு: சர்க்கரை, வெள்ளை அரிசியைக் குறையுங்கள், தினமும் நடக்கவும், சர்க்கரையை அடிக்கடி பரிசோதிக்கவும், மருந்தை மருத்துவர் சொன்னபடி எடுக்கவும். அதிக தாகம், அடிக்கடி சிறுநீர், சோர்வு இருந்தால் மருத்துவரைப் பாருங்கள்."],
+[/blood pressure|\bbp\b|hypertension|బీపీ|రక్తపోటు|बीपी|रक्तचाप|இரத்த அழுத்தம்|பிபி/i,"High blood pressure: cut salt, avoid fried food, exercise, avoid smoking and alcohol, and check BP regularly. A reading often above 140/90 needs a doctor.","అధిక రక్తపోటు: ఉప్పు, వేపుళ్లు తగ్గించండి, వ్యాయామం చేయండి, పొగ మద్యం మానండి, బీపీ తరచుగా చూసుకోండి. తరచుగా 140/90 పైన ఉంటే డాక్టర్‌ను కలవండి.","हाई बीपी: नमक और तले खाने कम करें, व्यायाम करें, धूम्रपान-शराब छोड़ें और बीपी जाँचते रहें। अक्सर 140/90 से ऊपर रहे तो डॉक्टर को दिखाएँ।","உயர் இரத்த அழுத்தம்: உப்பு, வறுத்த உணவைக் குறையுங்கள், உடற்பயிற்சி செய்யுங்கள், புகை மது தவிர்க்கவும், அடிக்கடி பரிசோதிக்கவும். பெரும்பாலும் 140/90க்கு மேல் இருந்தால் மருத்துவரைப் பாருங்கள்."],
+[/dengue|malaria|mosquito|డెంగ్యూ|మలేరియా|దోమ|डेंगू|मलेरिया|मच्छर|டெங்கு|மலேரியா|கொசு/i,"Dengue and malaria spread by mosquitoes: do not let water stand, use nets and repellent. High fever with severe body pain, rash or bleeding needs a blood test and a doctor today. Drink plenty of fluids.","డెంగ్యూ, మలేరియా దోమల వల్ల వస్తాయి: నీరు నిలవనివ్వకండి, దోమతెరలు వాడండి. తీవ్ర జ్వరం, ఒళ్లు నొప్పులు, దద్దుర్లు, రక్తస్రావం ఉంటే ఈరోజే రక్తపరీక్ష చేయించుకుని డాక్టర్‌ను కలవండి. ద్రవాలు ఎక్కువ తాగండి.","डेंगू और मलेरिया मच्छरों से फैलते हैं: पानी जमा न होने दें, मच्छरदानी और रिपेलेंट लगाएँ। तेज़ बुखार, बदन दर्द, दाने या खून बहे तो आज ही खून की जाँच और डॉक्टर। खूब तरल पिएँ।","டெங்கு, மலேரியா கொசுவால் பரவும்: தண்ணீர் தேங்க விடாதீர்கள், கொசு வலை பயன்படுத்துங்கள். கடும் காய்ச்சல், உடல்வலி, தடிப்பு, இரத்தப்போக்கு இருந்தால் இன்றே இரத்த பரிசோதனை செய்து மருத்துவரைப் பாருங்கள். நிறைய திரவம் குடியுங்கள்."],
+[/anemi|anaemi|\biron\b|రక్తహీన|ఐరన్|एनीमिया|खून की कमी|आयरन|இரத்தசோகை|இரும்பு/i,"Anemia: eat leafy greens, jaggery, dates, beans and meat or eggs, with lemon or amla for vitamin C. Take iron tablets only as advised and get a hemoglobin test.","రక్తహీనత: ఆకుకూరలు, బెల్లం, ఖర్జూరం, పప్పులు, గుడ్లు తినండి, నిమ్మ లేదా ఉసిరి కలపండి. ఐరన్ మాత్రలు డాక్టర్ సలహాతోనే వాడండి, హిమోగ్లోబిన్ పరీక్ష చేయించుకోండి.","एनीमिया: हरी पत्तेदार सब्ज़ियाँ, गुड़, खजूर, दालें, अंडा खाएँ और नींबू या आँवला लें। आयरन की गोली डॉक्टर की सलाह से ही लें और हीमोग्लोबिन जाँच कराएँ।","இரத்தசோகை: கீரை, வெல்லம், பேரீச்சை, பருப்பு, முட்டை உண்ணுங்கள், எலுமிச்சை அல்லது நெல்லிக்காய் சேர்க்கவும். இரும்பு மாத்திரையை மருத்துவர் ஆலோசனையுடன் மட்டுமே எடுத்து ஹீமோகுளோபின் பரிசோதனை செய்யுங்கள்."],
+[/covid|corona|\bflu\b|influenza|కోవిడ్|ఫ్లూ|कोविड|कोरोना|फ्लू|கோவிட்/i,"Flu and COVID: rest, drink warm fluids, wear a mask around others and wash hands. Get tested if you have fever or cough; see a doctor if breathing becomes difficult.","ఫ్లూ, కోవిడ్: విశ్రాంతి తీసుకోండి, గోరువెచ్చని ద్రవాలు తాగండి, ఇతరుల దగ్గర మాస్క్ వాడండి, చేతులు కడుక్కోండి. జ్వరం, దగ్గు ఉంటే పరీక్ష చేయించుకోండి; శ్వాస ఇబ్బంది ఉంటే డాక్టర్‌ను కలవండి.","फ्लू और कोविड: आराम करें, गुनगुने तरल पिएँ, दूसरों के पास मास्क लगाएँ, हाथ धोएँ। बुखार-खांसी हो तो जाँच कराएँ; साँस लेने में दिक्कत हो तो डॉक्टर को दिखाएँ।","காய்ச்சல், கோவிட்: ஓய்வெடுங்கள், சூடான திரவம் குடியுங்கள், மற்றவர்களிடம் முகக்கவசம் அணியுங்கள், கை கழுவுங்கள். காய்ச்சல், இருமல் இருந்தால் பரிசோதனை செய்யுங்கள்; மூச்சுத் திணறல் இருந்தால் மருத்துவரைப் பாருங்கள்."],
+[/pregnan|గర్భ|गर्भ|கர்ப்ப/i,"Pregnancy: eat iron and folic acid rich food, take the tablets your doctor gave, go for regular check-ups and scans, and rest well. Bleeding, severe pain, swelling of face or less baby movement needs a hospital visit at once.","గర్భధారణ: ఐరన్, ఫోలిక్ ఆమ్లం ఉన్న ఆహారం తినండి, డాక్టర్ ఇచ్చిన మాత్రలు వేసుకోండి, క్రమం తప్పక పరీక్షలు, స్కాన్లు చేయించుకోండి, బాగా విశ్రాంతి తీసుకోండి. రక్తస్రావం, తీవ్ర నొప్పి, ముఖం వాపు, పిండం కదలికలు తగ్గితే వెంటనే ఆసుపత్రికి వెళ్లండి.","गर्भावस्था: आयरन और फोलिक एसिड वाला भोजन लें, डॉक्टर की दी गोलियाँ खाएँ, नियमित जाँच और स्कैन कराएँ, खूब आराम करें। खून बहे, तेज़ दर्द, चेहरे पर सूजन या बच्चे की हलचल कम हो तो तुरंत अस्पताल जाएँ।","கர்ப்பம்: இரும்பு, ஃபோலிக் அமிலம் நிறைந்த உணவு உண்ணுங்கள், மருத்துவர் தந்த மாத்திரைகளை எடுங்கள், தொடர்ந்து பரிசோதனை, ஸ்கேன் செய்யுங்கள், நன்றாக ஓய்வெடுங்கள். இரத்தப்போக்கு, கடும் வலி, முகவீக்கம், குழந்தை அசைவு குறைதல் இருந்தால் உடனே மருத்துவமனைக்குச் செல்லுங்கள்."],
+[/vaccin|immuni|టీకా|वैक्सीन|टीका|தடுப்பூசி/i,"Vaccines protect children from serious diseases. Follow the government immunisation card: BCG, polio, pentavalent, measles and boosters, on time. Mild fever after a shot is common; ask your ANM or doctor for the next due date.","టీకాలు పిల్లలను తీవ్ర వ్యాధుల నుండి కాపాడతాయి. ప్రభుత్వ టీకా కార్డు ప్రకారం BCG, పోలియో, పెంటావాలెంట్, మీజిల్స్, బూస్టర్లు సమయానికి వేయించండి. టీకా తర్వాత స్వల్ప జ్వరం సాధారణం; తదుపరి తేదీ ANM లేదా డాక్టర్‌ను అడగండి.","टीके बच्चों को गंभीर बीमारियों से बचाते हैं। सरकारी टीकाकरण कार्ड के अनुसार BCG, पोलियो, पेंटावैलेंट, खसरा और बूस्टर समय पर लगवाएँ। टीके के बाद हल्का बुखार आम है; अगली तारीख ANM या डॉक्टर से पूछें।","தடுப்பூசிகள் குழந்தைகளை கடும் நோய்களிலிருந்து காக்கும். அரசு தடுப்பூசி அட்டையின்படி BCG, போலியோ, பென்டாவேலண்ட், தட்டம்மை, பூஸ்டர் ஆகியவற்றை நேரத்தில் போடுங்கள். ஊசிக்குப் பின் லேசான காய்ச்சல் சாதாரணம்; அடுத்த தேதியை செவிலியரிடம் கேளுங்கள்."],
+[/sleep|insomnia|నిద్ర|नींद|தூக்கம்/i,"For better sleep: keep fixed sleep and wake times, avoid phone screens and tea or coffee at night, and keep the room dark and quiet. If sleeplessness lasts weeks, see a doctor.","మంచి నిద్ర కోసం: నిద్రపోయే, లేచే సమయం స్థిరంగా ఉంచండి, రాత్రి ఫోన్, టీ, కాఫీ మానండి, గది చీకటిగా, ప్రశాంతంగా ఉంచండి. వారాలపాటు నిద్రలేమి ఉంటే డాక్టర్‌ను కలవండి.","अच्छी नींद के लिए: सोने-जागने का समय तय रखें, रात में फ़ोन, चाय-कॉफ़ी से बचें, कमरा अँधेरा और शांत रखें। हफ़्तों तक नींद न आए तो डॉक्टर को दिखाएँ।","நல்ல தூக்கத்திற்கு: தூங்கும், எழும் நேரத்தை நிலையாக வைத்திருங்கள், இரவில் போன், தேநீர், காபியைத் தவிருங்கள், அறையை இருட்டாக அமைதியாக வைத்திருங்கள். பல வாரங்கள் தூக்கமின்மை இருந்தால் மருத்துவரைப் பாருங்கள்."],
+[/stress|anxiety|depress|\bsad\b|tension|ఒత్తిడి|ఆందోళన|డిప్రెషన్|तनाव|चिंता|डिप्रेशन|மன அழுத்தம்|பதற்றம்/i,"For stress or sadness: talk to someone you trust, take a walk, breathe slowly for five minutes and keep a regular sleep time. If you feel hopeless or think of harming yourself, call a helpline or go to a doctor right away.","ఒత్తిడి లేదా బాధకు: నమ్మకమైన వారితో మాట్లాడండి, నడవండి, ఐదు నిమిషాలు నెమ్మదిగా శ్వాస తీసుకోండి, నిద్ర సమయం పాటించండి. నిస్సహాయంగా అనిపిస్తే లేదా హాని చేసుకోవాలనిపిస్తే వెంటనే హెల్ప్‌లైన్‌కు కాల్ చేయండి లేదా డాక్టర్‌ను కలవండి.","तनाव या उदासी में: किसी भरोसेमंद से बात करें, टहलें, पाँच मिनट धीरे-धीरे साँस लें और नींद का समय तय रखें। निराशा लगे या खुद को नुकसान पहुँचाने का मन हो तो तुरंत हेल्पलाइन पर कॉल करें या डॉक्टर के पास जाएँ।","மன அழுத்தம் அல்லது வருத்தத்தில்: நம்பிக்கையானவரிடம் பேசுங்கள், நடங்கள், ஐந்து நிமிடம் மெதுவாக மூச்சு விடுங்கள், தூக்க நேரத்தை பின்பற்றுங்கள். நம்பிக்கை இழந்தால் அல்லது தன்னைத் துன்புறுத்த எண்ணினால் உடனே உதவி எண்ணை அழைக்கவும் அல்லது மருத்துவரிடம் செல்லுங்கள்."],
+[/snake|పాము|साँप|सांप|பாம்பு/i,"Snake bite: keep the person calm and still, keep the bitten limb below heart level, remove rings, and go to a hospital at once. Do not cut, suck or tie the wound tightly.","పాము కాటు: వ్యక్తిని ప్రశాంతంగా, కదలకుండా ఉంచండి, కాటు వేసిన భాగాన్ని గుండె కంటే కిందకు ఉంచండి, ఉంగరాలు తీసేయండి, వెంటనే ఆసుపత్రికి వెళ్లండి. గాయాన్ని కోయడం, పీల్చడం, గట్టిగా కట్టడం చేయవద్దు.","साँप का काटना: व्यक्ति को शांत और स्थिर रखें, काटा हुआ अंग दिल से नीचे रखें, अंगूठियाँ उतारें और तुरंत अस्पताल जाएँ। घाव को काटें, चूसें या कसकर बाँधें नहीं।","பாம்புக்கடி: நபரை அமைதியாக அசையாமல் வைத்திருங்கள், கடிபட்ட பகுதியை இதயத்தை விடக் கீழே வையுங்கள், மோதிரங்களை கழற்றி உடனே மருத்துவமனைக்குச் செல்லுங்கள். காயத்தை வெட்டவோ உறிஞ்சவோ இறுக்கிக் கட்டவோ வேண்டாம்."],
+[/\b(diet|nutrition|food|eat|protein|vitamin)|ఆహారం|పోషక|విటమిన్|आहार|पोषण|खाना|विटामिन|உணவு|ஊட்டச்சத்து|வைட்டமின்/i,"A healthy plate: half vegetables and fruit, a quarter dal, eggs, fish or paneer, and a quarter rice or roti. Eat less oil, sugar and salt, and avoid packaged snacks.","ఆరోగ్యకర ప్లేట్: సగం కూరగాయలు, పండ్లు; పావు వంతు పప్పు, గుడ్డు, చేప లేదా పనీర్; పావు వంతు అన్నం లేదా చపాతీ. నూనె, చక్కెర, ఉప్పు తగ్గించండి, ప్యాకెట్ స్నాక్స్ మానండి.","सेहतमंद थाली: आधी सब्ज़ी और फल, चौथाई दाल, अंडा, मछली या पनीर, चौथाई चावल या रोटी। तेल, चीनी, नमक कम करें और पैकेट वाले स्नैक्स से बचें।","ஆரோக்கிய தட்டு: பாதி காய்கறி, பழம்; கால் பங்கு பருப்பு, முட்டை, மீன் அல்லது பனீர்; கால் பங்கு சாதம் அல்லது சப்பாத்தி. எண்ணெய், சர்க்கரை, உப்பைக் குறையுங்கள், பாக்கெட் தின்பண்டங்களைத் தவிருங்கள்."],
+[/\bwater\b|hydrat|నీళ్లు|నీరు|पानी|தண்ணீர்|நீர்/i,"Most adults need about 2 to 3 litres of fluid a day, more in summer or when you exercise. Pale yellow urine means you are drinking enough.","చాలా మంది పెద్దలకు రోజుకు 2–3 లీటర్ల ద్రవాలు అవసరం; వేసవిలో లేదా వ్యాయామం చేస్తే ఎక్కువ. మూత్రం లేత పసుపు రంగులో ఉంటే సరిపడా తాగుతున్నారు.","ज़्यादातर वयस्कों को रोज़ 2–3 लीटर तरल चाहिए, गर्मी या व्यायाम में ज़्यादा। पेशाब हल्का पीला हो तो पानी पर्याप्त है।","பெரும்பாலான பெரியவர்களுக்கு தினமும் 2–3 லிட்டர் திரவம் தேவை, கோடையில் அல்லது உடற்பயிற்சியில் அதிகம். சிறுநீர் வெளிர் மஞ்சளாக இருந்தால் போதுமான நீர் குடிக்கிறீர்கள்."],
+[/exercis|workout|yoga|\bgym\b|వ్యాయామ|యోగా|व्यायाम|योग|உடற்பயிற்சி|யோகா/i,"Aim for 30 minutes of brisk walking, cycling or yoga on most days. Start slowly, warm up first and stop if you feel chest pain or dizziness.","చాలా రోజులు 30 నిమిషాలు వేగంగా నడవడం, సైక్లింగ్ లేదా యోగా చేయండి. నెమ్మదిగా మొదలుపెట్టండి, ముందు వార్మప్ చేయండి, ఛాతి నొప్పి లేదా తల తిరిగితే ఆపండి.","ज़्यादातर दिन 30 मिनट तेज़ चलना, साइकिल या योग करें। धीरे शुरू करें, पहले वार्मअप करें और सीने में दर्द या चक्कर आए तो रुक जाएँ।","பெரும்பாலான நாட்கள் 30 நிமிடம் வேகமாக நடப்பது, சைக்கிள் அல்லது யோகா செய்யுங்கள். மெதுவாகத் தொடங்கி, முதலில் வார்ம்அப் செய்து, நெஞ்சு வலி அல்லது தலைச்சுற்றல் வந்தால் நிறுத்துங்கள்."],
+[/tooth|teeth|dental|పంటి|దంత|दांत|பல்/i,"Brush twice a day with fluoride toothpaste, rinse after meals, limit sweets and visit a dentist every six months. Swelling, fever or severe tooth pain needs a dentist soon.","రోజుకు రెండుసార్లు ఫ్లోరైడ్ పేస్ట్‌తో బ్రష్ చేయండి, భోజనం తర్వాత పుక్కిలించండి, తీపి తగ్గించండి, ఆరు నెలలకు ఒకసారి దంత వైద్యుడిని కలవండి. వాపు, జ్వరం, తీవ్ర పంటి నొప్పి ఉంటే త్వరగా కలవండి.","दिन में दो बार फ्लोराइड पेस्ट से ब्रश करें, खाने के बाद कुल्ला करें, मीठा कम खाएँ और हर छह महीने में दंत चिकित्सक को दिखाएँ। सूजन, बुखार या तेज़ दर्द हो तो जल्दी दिखाएँ।","தினமும் இருமுறை ஃப்ளோரைடு பேஸ்ட்டால் பல் துலக்குங்கள், சாப்பிட்ட பின் வாய் கொப்பளியுங்கள், இனிப்பைக் குறையுங்கள், ஆறு மாதங்களுக்கு ஒருமுறை பல் மருத்துவரைப் பாருங்கள். வீக்கம், காய்ச்சல், கடும் வலி இருந்தால் விரைவில் பாருங்கள்."],
+[/thank|\bbye\b|ధన్యవాద|థాంక్స్|धन्यवाद|शुक्रिया|நன்றி/i,"You are welcome. Stay healthy!","ధన్యవాదాలు! ఆరోగ్యంగా ఉండండి.","आपका स्वागत है। स्वस्थ रहें!","நன்றி! ஆரோக்கியமாக இருங்கள்."]];
+</script>
+<script>
+/**
+ * AI providers: provider table PROV, current connection AI, URL check, aiOn().
+ */
+const PROV={openai:["OpenAI","https://api.openai.com/v1","gpt-4o-mini"],anthropic:["Anthropic Claude","https://api.anthropic.com/v1","claude-haiku-5-5"],gemini:["Google Gemini","https://generativelanguage.googleapis.com/v1beta","gemini-2.0-flash"],groq:["Groq","https://api.groq.com/openai/v1","llama-3.3-70b-versatile"],openrouter:["OpenRouter (any model)","https://openrouter.ai/api/v1","openai/gpt-4o-mini"],mistral:["Mistral","https://api.mistral.ai/v1","mistral-small-latest"],deepseek:["DeepSeek","https://api.deepseek.com/v1","deepseek-chat"],custom:["Custom or local, OpenAI-compatible (Ollama, LM Studio, Azure, Together...)","http://localhost:11434/v1","llama3.1"]};
+const AI=Object.assign({prov:"openai",model:"",base:"",key:""},sg("seeva_ai",{}),{key:""});try{const k=sessionStorage.getItem("seeva_k");if(k)AI.key=k}catch(e){}
+const okUrl=u=>{try{const x=new URL(u);return x.protocol==="https:"||(x.protocol==="http:"&&/^(localhost|127\.0\.0\.1)$/.test(x.hostname))}catch(e){return false}};
+const aiOn=()=>!!AI.key||(AI.prov==="custom"&&!!AI.base);
+</script>
+<script>
+/**
+ * API-key vault: AES-GCM encryption with a passphrase (PBKDF2), save / unlock / forget key.
+ */
+async function dk(p,s){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:s,iterations:250000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function encKey(key,p){const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:"AES-GCM",iv},await dk(p,s),new TextEncoder().encode(key));return{s:b64(s),i:b64(iv),c:b64(new Uint8Array(c))}}
+async function decKey(o,p){return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(o.i)},await dk(p,ub(o.s)),ub(o.c)))}
+async function aiSave(){const key=$("#ak").value.trim(),mode=$("#am").value;if(!key)return;try{sessionStorage.removeItem("seeva_k");localStorage.removeItem("seeva_enc");if(mode==="session")sessionStorage.setItem("seeva_k",key);if(mode==="enc"){const p=$("#apw").value;if(p.length<6||!window.crypto||!crypto.subtle)return toast("Passphrase needs 6+ characters and a secure (https) page");ss("seeva_enc",await encKey(key,p))}}catch(e){return toast("Could not store the key")}AI.key=key;render();toast(""+t("saved"))}
+async function aiUnlock(){const o=sg("seeva_enc",null);if(!o)return toast("No saved key");try{AI.key=await decKey(o,$("#apw").value);render();toast("")}catch(e){toast("Wrong passphrase")}}
+function aiForget(){AI.key="";try{sessionStorage.removeItem("seeva_k");localStorage.removeItem("seeva_enc")}catch(e){}render()}
+</script>
+<script>
+/**
+ * AI client: one askAI() for OpenAI-compatible, Anthropic and Gemini APIs; keys sent only in request headers.
+ */
+async function askAI(sys,usr,mt){const P=AI.prov,base=(AI.base||PROV[P][1]).replace(/\/$/,""),m=AI.model||PROV[P][2];if(!okUrl(base))throw new Error("Base URL must be https (or http on localhost)");if(!AI.key&&P!=="custom")throw new Error("No API key set");
+ let u,b,h={"Content-Type":"application/json"};
+ if(P==="anthropic"){u=base+"/messages";h["x-api-key"]=AI.key;h["anthropic-version"]="2023-06-01";h["anthropic-dangerous-direct-browser-access"]="true";b={model:m,max_tokens:mt,system:sys,messages:[{role:"user",content:usr}]}}
+ else if(P==="gemini"){u=base+"/models/"+encodeURIComponent(m)+":generateContent";h["x-goog-api-key"]=AI.key;b={systemInstruction:{parts:[{text:sys}]},contents:[{role:"user",parts:[{text:usr}]}],generationConfig:{maxOutputTokens:mt}}}
+ else{u=base+"/chat/completions";if(AI.key)h.Authorization="Bearer "+AI.key;b={model:m,max_tokens:mt,messages:[{role:"system",content:sys},{role:"user",content:usr}]}}
+ let r;try{r=await fetch(u,{method:"POST",headers:h,body:JSON.stringify(b),referrerPolicy:"no-referrer",credentials:"omit"})}catch(e){throw new Error("Request blocked or offline. Host or open the downloaded file (see settings).")}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(String((j.error&&(j.error.message||j.error))||"HTTP "+r.status));
+ const x=P==="anthropic"?(j.content&&j.content[0]&&j.content[0].text):P==="gemini"?(j.candidates&&j.candidates[0]&&j.candidates[0].content.parts[0].text):(j.choices&&j.choices[0]&&j.choices[0].message.content);
+ if(!x)throw new Error("Empty reply");return x}
+async function ai(x){if(!aiOn())return null;try{return await askAI("You are Seeva, a careful health information assistant. Reply in "+L[lang]+" in at most 5 short, plain sentences. Give general guidance only: no diagnosis and no medicine doses. For red flags (chest pain, trouble breathing, stroke signs, heavy bleeding, thoughts of self-harm) tell the person to call emergency services now (112 in India).",x,500)}catch(e){toast(String(e.message).slice(0,90));return null}}
+async function reply(x){return (await ai(x))||bot(x)}
+</script>
+<script>
+/**
+ * Language engine: setLang(), AI translation of the whole UI into any language (cached in the browser).
+ */
+async function setLang(k){if(!T[k]){if(!AI.key&&!(AI.prov==="custom"&&AI.base)){toast(t("needai"));render();return}toast("…");try{T[k]=await translateUI(k)}catch(e){toast(String(e.message).slice(0,90));render();return}}lang=k;ss("seeva_lang",k);render()}
+async function translateUI(k){const n=L[k],en=Object.assign({},T.en),r=await askAI("You are a professional medical app translator. Output only valid JSON.","Translate every value of this JSON object into "+n+" using natural, simple everyday words. Keep the keys. Keep the | separators and the same number of | parts in every value. Keep Seeva, numbers, units (mg/dL, g/dL, ml), emoji and CPR unchanged. JSON:\n"+JSON.stringify(en),9000);let o;try{o=JSON.parse(r.replace(/^[^{]*/,"").replace(/[^}]*$/,""))}catch(e){throw new Error("Translation was not valid JSON, try again")}
+ const out={};for(const q in en){const v=typeof o[q]==="string"?o[q]:en[q];out[q]=v.split("|").length===en[q].split("|").length?v:en[q]}out._n=n;const c=sg("seeva_tr",{});c[k]=out;ss("seeva_tr",c);return out}
+async function customLang(){const n=$("#cl").value.trim();if(!n)return;const k="x-"+hp(n.toLowerCase());L[k]=n;await setLang(k)}
+</script>
+<script>
+/**
+ * Assistant: symptom matching (diag), offline bot(), symptom checker, voice assistant and chat (use AI when a key is connected).
+ */
+function diag(x){const m=RULES.filter(r=>r[1].test(x));return m.length?{n:m.map(r=>a("cond")[r[0]]),u:Math.max(...m.map(r=>r[2]))}:null}
+function bot(x){const d=diag(x);if(d&&d.u===2)return d.n.join(", ")+". "+t("u2");const k=KB.find(e=>e[0].test(x));if(k)return k[LI[lang]||1];if(d)return d.n.join(", ")+". "+t("u"+d.u);if(/^\s*(hi|hello|hey|నమస్తే|नमस्ते|வணக்கம்)/i.test(x))return t("hello");return t("nomatch")}
+function symGo(){const x=$("#sx").value.trim();if(!x)return;const d=diag(x);$("#sr").innerHTML=d?`<div class="card u${d.u}"><b>${d.n.map(esc).join(", ")}</b><p>${esc(t("u"+d.u))}</p></div>`:`<div class="card">${esc(t("nomatch"))}</div>`}
+async function vGo(){const x=$("#vx").value.trim();if(!x)return;const r=await reply(x),e=$("#vr");if(e)e.innerHTML=`<div class="card">${esc(r)}</div>`;say(r)}
+async function chatGo(){const x=$("#cx").value.trim();if(!x)return;if(!CH.length)CH.push(["b",t("hello")]);CH.push(["u",x],["b","…"]);render();const i=CH.length-1;CH[i][1]=await reply(x);render();const m=$("#cm");if(m){m.scrollTop=1e9;$("#cx").focus()}}
+</script>
+<script>
+/**
+ * Health tools: lab report simplifier and prescription (medicine) explainer.
+ */
+function repGo(){let h="";for(const k in RG){const v=parseFloat($("#r_"+k).value);if(isNaN(v))continue;const s=v<RG[k][0]?0:v>RG[k][1]?2:1;h+=`<div class="card s${s}"><b>${esc(t(k))}: ${v}</b> — ${esc(a("lvl")[s])} <small>(${RG[k][0]}–${RG[k][1]})</small></div>`}$("#rr").innerHTML=h||esc(t("none"))}
+const pmH=i=>`<div class="card"><b>${MEDS[i][0]}</b><p>${esc(a("cat")[MEDS[i][1]])}</p><p>${esc(t("rx"))}</p></div>`;
+function pmGo(){$("#pr").innerHTML=pmH(+$("#pm").value)}
+</script>
+<script>
+/**
+ * Emergency & consult helpers: share location for SOS, start a Jitsi video call.
+ */
+function shareLoc(){if(!navigator.geolocation)return toast(t("nov"));navigator.geolocation.getCurrentPosition(p=>{const u="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;$("#lo").innerHTML=`<div class="card"><a href="sms:?body=${encodeURIComponent("SOS "+u)}">${ic("mail")} SMS</a><p>${esc(u)}</p></div>`},()=>toast(t("nov")),{timeout:8000})}
+const vcall=()=>window.open("https://meet.jit.si/Seeva-"+Math.random().toString(36).slice(2,10),"_blank","noopener");
+</script>
+<script>
+/**
+ * Reminder engine: add/complete/delete reminders, 10-second scheduler (tick), alarm popup, sound and notification.
+ */
+function perm(){try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
+/* reminders */
+function remPanel(ty,sel){
+ const l=S.rem.filter(r=>r.t===ty).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+ return `<form class="card" onsubmit="addRem(event,'${ty}')">${sel||`<input name="title" required placeholder="${esc(t("what"))}">`}${ty==="med"?`<small>${esc(t("daily"))}</small>`:`<input type="date" name="date" required value="${ymd(new Date())}">`}<input type="time" name="time" required><button class="pri">${esc(t("add"))}</button></form>`+(l.length?l.map(r=>`<div class="card item${r.done?" dn":""}"><div><b>${esc(r.title)}</b><br><small>${r.date||esc(t("daily"))} ${r.time}</small></div><div><button onclick="rDone('${r.id}')" aria-label="Done" title="Done">${ic("check")}</button><button onclick="rDel('${r.id}')" aria-label="Delete" title="Delete">${ic("trash")}</button></div></div>`).join(""):`<div class="empty">${ic("inbox")}<span>${esc(t("none"))}</span></div>`)}
+function addRem(e,ty){e.preventDefault();const f=new FormData(e.target),n=new Date();
+ const r={id:"r"+Date.now()+Math.random().toString(36).slice(2,6),t:ty,title:String(f.get("title")||"").trim(),date:f.get("date")||"",time:String(f.get("time")),done:false,last:""};
+ if(!r.title)return;if(!r.date&&r.time<=hm(n))r.last=ymd(n);
+ S.rem.push(r);save();perm();render();toast(t("saved"));tick()}
+function rDone(id){const r=S.rem.find(x=>x.id===id);if(r){r.done=!r.done;save();render()}}
+function rDel(id){S.rem=S.rem.filter(x=>x.id!==id);save();render()}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();c.close()},450)}catch(e){}}
+function ring(h){$("#alb").innerHTML=h.map(r=>`<p><b>${esc(r.title)}</b> <small>${r.time||""}</small></p>`).join("");$("#al").hidden=false;beep();say(h[0].title);try{if("Notification"in window&&Notification.permission==="granted")new Notification("Seeva ⏰",{body:h.map(r=>r.title).join(", ")})}catch(e){}}
+function tick(){const n=new Date(),d=ymd(n),m=hm(n),h=[];
+ S.rem.forEach(r=>{if(r.done)return;const f=r.date?(!r.last&&(r.date<d||(r.date===d&&r.time<=m))):(r.last!==d&&r.time<=m);if(f){r.last=r.date?"x":d;h.push(r)}});
+ if(S.wint&&Date.now()-S.wlast>=S.wint*6e4){S.wlast=Date.now();h.push({title:""+a("f")[19]})}
+ if(h.length){save();ring(h)}}
+</script>
+<script>
+/**
+ * Trackers: health records, child growth, water, BMI, mood, pregnancy week, checklists, tips helper.
+ */
+/* trackers */
+function addRec(e){e.preventDefault();const f=new FormData(e.target);S.rec.push({id:Date.now(),title:String(f.get("title")),date:f.get("date"),note:String(f.get("note")||"")});save();render();toast(""+t("saved"))}
+function addKid(e){e.preventDefault();const f=new FormData(e.target);S.kid.push({id:Date.now(),date:f.get("date"),h:f.get("h"),w:f.get("w")});save();render();toast(""+t("saved"))}
+function del(k,id){S[k]=S[k].filter(x=>x.id!==id);save();render()}
+const wd=()=>S.water[ymd(new Date())]||0;
+function addW(n){S.water[ymd(new Date())]=Math.min(5000,wd()+n);save();render()}
+function setW(v){S.wint=+v;S.wlast=Date.now();save();perm();render()}
+function bmiGo(){const h=parseFloat($("#bh").value)/100,w=parseFloat($("#bw").value);if(!(h>0&&w>0))return;const b=w/(h*h);S.bmi=b.toFixed(1);save();const i=b<18.5?0:b<25?1:b<30?2:3;$("#bo").innerHTML=`<div class="card s${[0,1,0,2][i]}"><b>BMI ${S.bmi}</b> — ${esc(a("bm")[i])}</div>`}
+function logMood(m){S.mood.push({d:ymd(new Date()),m});save();render();toast(""+t("saved"))}
+function setDue(v){S.due=v;save();render()}
+function chk(i,on){S.chk[i]=on;save()}
+const tipsH=ix=>`<ul>${ix.map(i=>`<li>${esc(a("tips")[i])}</li>`).join("")}</ul>`;
+const wks=()=>{if(!S.due)return null;const d=(new Date(S.due+"T00:00:00")-new Date())/864e5;return Math.min(40,Math.max(0,40-Math.ceil(d/7)))};
+const fm=(n,ph,ex)=>`<form class="card" onsubmit="${n}(event)">${ex}<button class="pri">${esc(t("add"))}</button></form>`;
+</script>
+<script>
+/**
+ * Pages: care & consult (symptom checker, doctors, hospital finder, voice, telemedicine, chatbot).
+ */
+Object.assign(PG, {
+1:()=>`<p class="muted">${esc(t("dsym"))}</p><div class="row"><textarea id="sx" rows="3"></textarea><button class="icon-only" onclick="mic('sx')" aria-label="Voice input" title="Voice input">${ic("mic")}</button></div><button class="pri" onclick="symGo()">${esc(t("go"))}</button><div id="sr"></div>`,
+2:()=>DOCS.map(d=>`<div class="card item"><div><b>${d[0]}</b><br><small>${esc(a("spec")[d[1]])}</small></div><div><button class="pri" onclick="go(12)">${esc(t("book"))}</button><button onclick="vcall()" aria-label="Video call" title="Video call">${ic("video")}</button></div></div>`).join(""),
+3:()=>`<a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/search/hospitals+near+me">${ic("map-pin")}${esc(t("hosp"))}</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/pharmacies+near+me">${ic("plus-square")}${esc(t("pharm"))}</a>`,
+6:()=>`<div class="row"><input id="vx" placeholder="${esc(t("dsym"))}"><button class="icon-only" onclick="mic('vx',vGo)" aria-label="Voice input" title="Voice input">${ic("mic")}</button></div><button class="pri" onclick="vGo()">${esc(t("go"))}</button><div id="vr"></div>`,
+14:()=>`<button class="pri" onclick="vcall()">${ic("video")}${esc(t("vc"))}</button>`,
+24:()=>`<div class="chat" id="cm">${(CH.length?CH:[["b",t("hello")]]).map(m=>`<div class="m ${m[0]}">${m[1]==="…"?'<span class="dots"><i></i><i></i><i></i></span>':esc(m[1])}</div>`).join("")}</div><div class="row"><input id="cx" placeholder="${esc(t("ph"))}" onkeydown="if(event.key==='Enter')chatGo()"><button class="icon-only" onclick="mic('cx',chatGo)" aria-label="Voice input" title="Voice input">${ic("mic")}</button><button class="pri" onclick="chatGo()">${esc(t("send"))}</button></div>`,
+});
+</script>
+<script>
+/**
+ * Pages: emergency SOS and first aid.
+ */
+Object.assign(PG, {
+8:()=>`<a class="btn sos" href="tel:112">${ic("phone")}112</a><a class="btn" href="tel:108">${ic("phone")}108</a><button onclick="shareLoc()">${ic("map-pin")}${esc(t("share"))}</button><div id="lo"></div>`,
+9:()=>a("fa").map(s=>{const i=s.indexOf(":");return `<details><summary>${esc(s.slice(0,i))}</summary><p>${esc(s.slice(i+1))}</p></details>`}).join(""),
+});
+</script>
+<script>
+/**
+ * Pages: medicine, vaccination, appointment and follow-up reminders.
+ */
+Object.assign(PG, {
+10:()=>remPanel("med"),11:()=>remPanel("vac"),23:()=>remPanel("fu"),
+12:()=>remPanel("appt",`<select name="title">${DOCS.map(d=>`<option>${d[0]} (${esc(a("spec")[d[1]])})</option>`).join("")}</select>`),
+});
+</script>
+<script>
+/**
+ * Pages: report simplifier, prescription, health record, pregnancy, child tracking, dashboard.
+ */
+Object.assign(PG, {
+4:()=>Object.keys(RG).map(k=>`<label>${esc(t(k))}<input type="number" step="any" id="r_${k}"></label>`).join("")+`<button class="pri" onclick="repGo()">${esc(t("go"))}</button><div id="rr"></div>`,
+5:()=>`<select id="pm" onchange="pmGo()">${MEDS.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join("")}</select><div id="pr">${pmH(0)}</div>`,
+13:()=>fm("addRec","",`<input name="title" required placeholder="${esc(t("what"))}"><input type="date" name="date" required value="${ymd(new Date())}"><input name="note">`)+(S.rec.length?S.rec.map(r=>`<div class="card item"><div><b>${esc(r.title)}</b><br><small>${r.date} ${esc(r.note)}</small></div><button onclick="del('rec',${r.id})">${ic("trash")}</button></div>`).join(""):`<div class="empty">${ic("inbox")}<span>${esc(t("none"))}</span></div>`),
+16:()=>`<input type="date" value="${S.due}" onchange="setDue(this.value)" aria-label="${esc(t("due"))}"><p class="muted">${esc(t("due"))}</p>`+(wks()!=null?`<div class="card"><b>${wks()} ${esc(t("wk"))}</b><div class="bar"><i style="width:${wks()/40*100}%"></i></div></div>`:""),
+17:()=>fm("addKid","",`<input type="date" name="date" required value="${ymd(new Date())}"><input type="number" step="any" name="h" required placeholder="${esc(t("ht"))}"><input type="number" step="any" name="w" required placeholder="${esc(t("wt"))}">`)+S.kid.map(k=>`<div class="card item"><span>${k.date}: ${k.h} cm, ${k.w} kg</span><button onclick="del('kid',${k.id})">${ic("trash")}</button></div>`).join(""),
+});
+</script>
+<script>
+/**
+ * Pages: education, elderly care, nutrition, water, mental health, prevention.
+ */
+Object.assign(PG, {
+15:()=>tipsH([0,1,2,3,4,5,6,7]),22:()=>tipsH([0,1,2,7]),
+18:()=>[6,4,7].map(i=>`<label><input type="checkbox" style="width:auto" ${S.chk[i]?"checked":""} onchange="chk(${i},this.checked)"> ${esc(a("tips")[i])}</label>`).join(""),
+19:()=>`<input type="number" step="any" id="bh" placeholder="${esc(t("ht"))}"><input type="number" step="any" id="bw" placeholder="${esc(t("wt"))}"><button class="pri" onclick="bmiGo()">${esc(t("go"))}</button><div id="bo"></div>`+tipsH([3,2]),
+20:()=>`<div class="card"><h2>${wd()} / 2500 ml</h2><div class="bar"><i style="width:${Math.min(100,wd()/25)}%"></i></div><button class="pri" onclick="addW(250)">+250 ml</button><button onclick="addW(-250)">−250</button></div><label>${esc(t("wint"))}<select onchange="setW(this.value)">${[[0,t("off")],[30,"30 min"],[60,"60 min"],[120,"120 min"]].map(o=>`<option value="${o[0]}"${S.wint==o[0]?" selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`,
+21:()=>`<p>${esc(t("mood"))}</p>${["good","ok","low"].map(m=>`<button class="mood" onclick="logMood('${m}')" aria-label="${m}">${moodIc(m)}</button>`).join("")}<div class="mh">${S.mood.slice(-7).map(x=>moodIc(x.m)).join("")}</div>`+tipsH([5,1]),
+});
+</script>
+<script>
+/**
+ * Pages: local language support (7) and AI/language settings (26).
+ */
+Object.assign(PG, {
+7:()=>`<div class="tiles">${Object.keys(L).map(k=>`<button class="tile${k===lang?" pri":""}" onclick="setLang('${k}')">${L[k]}</button>`).join("")}</div>`,
+26:()=>settingsHTML(),25:()=>{const n=new Date(),k=ymd(n)+hm(n),nx=S.rem.filter(r=>!r.done).map(r=>({r,k:(r.date||ymd(n))+r.time})).filter(x=>x.k>=k).sort((x,y)=>x.k.localeCompare(y.k))[0],w=wks(),F=a("f");
+ return `<div class="stats"><div class="card"><b>${F[19]}</b><br>${wd()} / 2500 ml</div><div class="card"><b>${F[9]}</b><br>${nx?esc(nx.r.title)+" "+nx.r.time:esc(t("none"))}</div><div class="card"><b>${F[12]}</b><br>${S.rec.length}</div><div class="card"><b>${F[20]}</b><br>${S.mood.length?moodIc(S.mood[S.mood.length-1].m):esc(t("none"))}</div><div class="card"><b>${F[18]}</b><br>${S.bmi?"BMI "+S.bmi:esc(t("none"))}</div>${w!=null?`<div class="card"><b>${F[15]}</b><br>${w} ${esc(t("wk"))}</div>`:""}</div>`},
+});
+</script>
+<script>
+/**
+ * App shell: navigation (sidebar + bottom bar), page header, render(), home dashboard, feature search.
+ */
+const nameOf=n=>FN(n);
+let navAnim=false,amv="mem";
+function go(n){cur=n;navAnim=true;render();scrollTo(0,0)}
+function navH(){return `<button class="ni${cur?"":" on"}" onclick="go(0)">${ic("home")}${esc(t("nh"))}</button>`+CAT.map((c,i)=>`<p class="nt">${esc(t("cg"+i))}</p>`+c.map(n=>`<button class="ni${cur===n?" on":""}${n===8?" sosn":""}" onclick="go(${n})">${FI(n)}${esc(FN(n))}</button>`).join("")).join("")}
+function bnavH(){return [[0,"home","nh"],[24,"message-square","nc"],[10,"clock","nr"],[8,"alert-triangle","ns"],[26,"sliders","nst"]].map(([n,i,k])=>`<button class="bn${cur===n?" on":""}${n===8?" sosb":""}" onclick="go(${n})">${ic(i)}${esc(t(k))}</button>`).join("")}
+function pageH(){const c=CATOF(cur);return `<div class="ph"><button class="bk icon-btn" onclick="go(0)" aria-label="${esc(t("back"))}" title="${esc(t("back"))}">${ic("arrow-left")}</button><div class="ib">${FI(cur)}</div><div><h2>${esc(FN(cur))}</h2><small>${esc(t("cg"+c))}</small></div></div>`+PG[cur]()}
+function render(){
+ document.documentElement.lang=lang;document.documentElement.dir=/^(ar|he|fa|ur|ps|sd|ku)/.test(lang)?"rtl":"ltr";
+ $("#lang").innerHTML=Object.keys(L).map(k=>`<option value="${k}"${k===lang?" selected":""}>${esc(L[k])}</option>`).join("");
+ $("#tag").textContent=t("tag");$("#disc").textContent=t("disc");$("#alx").textContent=t("done");
+ $("#mark").innerHTML=ic("plus");$("#gear").innerHTML=ic("sliders");
+ $("#side").innerHTML=navH();$("#bnav").innerHTML=bnavH();
+ const v=$("#view");v.className=navAnim?"enter":"";navAnim=false;v.innerHTML=cur?pageH():home();authUI();
+}
+function home(){const u=sg("seeva_users",{})[UK],n=new Date(),k=ymd(n)+hm(n),pd=S.rem.filter(r=>!r.done),nx=pd.map(r=>({r,k:(r.date||ymd(n))+r.time})).filter(x=>x.k>=k).sort((x,y)=>x.k.localeCompare(y.k))[0];
+ return `<div class="hd"><h1>${esc(u?t("wl")+", "+u.n:t("wl"))}</h1><p class="muted">${esc(t("tag"))}</p></div>
+<div class="alert">${ic("alert-triangle")}<span>${esc(t("emq"))}</span><button class="sos" onclick="go(8)">${esc(t("sos"))}</button></div>
+<div class="kpis"><button class="kpi" onclick="go(20)"><small>${ic("droplet")}${esc(t("kw"))}</small><b>${wd()}</b><em>/ 2500 ml</em></button><button class="kpi" onclick="go(10)"><small>${ic("clock")}${esc(t("kn"))}</small><b>${nx?nx.r.time:"\u2014"}</b><em>${nx?esc(nx.r.title):"\u00a0"}</em></button><button class="kpi" onclick="go(25)"><small>${ic("bar-chart-2")}${esc(t("kp"))}</small><b>${pd.length}</b><em>${esc(t("nr"))}</em></button></div>
+<div class="search">${ic("search")}<input id="fs" oninput="fl(this.value)" placeholder="${esc(t("srch"))}" aria-label="${esc(t("srch"))}"></div>`+CAT.map((c,ci)=>`<section class="cat"><h3>${esc(t("cg"+ci))}</h3><div class="grid">${c.map(n=>`<button class="tile" onclick="go(${n})"><span class="ii">${FI(n)}</span><span class="t">${esc(FN(n))}</span>${ic("chevron-right","go")}</button>`).join("")}</div></section>`).join("")}
+function fl(q){q=q.trim().toLowerCase();document.querySelectorAll(".tile").forEach(b=>b.hidden=!!q&&!b.textContent.toLowerCase().includes(q));document.querySelectorAll(".cat").forEach(s=>s.hidden=!s.querySelector(".tile:not([hidden])"))}
+</script>
+<script>
+/**
+ * Settings page: provider cards, key storage options, connection test, language card.
+ */
+function amSet(v){amv=v;$("#am").value=v;document.querySelectorAll(".opt").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#apw").classList.toggle("gone",v!=="enc")}
+function aiSet(k,v){const kk=($("#ak")||{}).value;AI[k]=v.trim();if(k==="prov"){AI.model="";AI.base=""}ss("seeva_ai",{prov:AI.prov,model:AI.model,base:AI.base});render();if(kk&&$("#ak"))$("#ak").value=kk}
+async function aiTest(){const b=$("#tb"),o=$("#aist"),t0=Date.now();if(b)b.classList.add("ld");if(o)o.textContent="…";try{await askAI("Reply with OK","ping",20);const m=t("cn")+" · "+(Date.now()-t0)+" ms";if(o)o.textContent=m;toast(m)}catch(e){const m="Error: "+String(e.message).slice(0,140);if(o)o.textContent=m;toast(m)}finally{if(b)b.classList.remove("ld")}}
+function settingsHTML(){const P=AI.prov,pv=PROV[P],lk=!AI.key&&!!sg("seeva_enc",null),on=aiOn(),sn=n=>n.split(/ \(|,/)[0],
+ pill=on?`<span class="pill ok">${esc(t("cn"))}</span>`:lk?`<span class="pill wn">${esc(t("lkd"))}</span>`:`<span class="pill no">${esc(t("ncn"))}</span>`;
+ return `<div class="card sbar"><div><b>${esc(sn(pv[0]))}</b><br><small>${AI.key?"\u2022\u2022\u2022\u2022"+esc(AI.key.slice(-4)):esc(AI.model||pv[2])}</small></div>${pill}</div>
+<div class="card"><div class="step"><i class="sn">1</i><b>${esc(t("s1"))}</b></div><div class="pgrid">${Object.keys(PROV).map(k=>`<button class="pc${k===P?" on":""}" onclick="aiSet('prov','${k}')">${esc(sn(PROV[k][0]))}</button>`).join("")}</div></div>
+<div class="card"><div class="step"><i class="sn">2</i><b>${esc(t("s2"))}</b></div><div class="pw"><input id="ak" type="password" autocomplete="off" spellcheck="false" placeholder="API key"><button type="button" class="icon-btn" aria-label="Show or hide key" onclick="const x=$('#ak');x.type=x.type==='password'?'text':'password'">${ic("eye")}</button></div>
+<div class="step" style="margin-top:16px"><i class="sn">3</i><b>${esc(t("s3"))}</b></div><input type="hidden" id="am" value="${amv}">
+<div class="opts">${[["mem","cpu","m1"],["session","layers","m2"],["enc","lock","m3"]].map(([v,i,k])=>`<button type="button" class="opt${v===amv?" on":""}" data-v="${v}" onclick="amSet('${v}')">${ic(i)}${esc(t(k))}</button>`).join("")}</div>
+<input id="apw" class="${amv==="enc"?"":"gone"}" type="password" autocomplete="off" placeholder="${esc(t("pp"))}">
+<div style="margin-top:12px"><button class="pri" onclick="aiSave()">${esc(t("svk"))}</button><button id="tb" onclick="aiTest()">${esc(t("tst"))}</button>${lk?`<button onclick="aiUnlock()">${esc(t("unl"))}</button>`:""}<button onclick="aiForget()">${esc(t("fgt"))}</button></div><p id="aist" class="muted" role="status"></p>
+<details><summary>${esc(t("adv"))}</summary><label>Model<input value="${esc(AI.model)}" placeholder="${esc(pv[2])}" onchange="aiSet('model',this.value)"></label><label>Base URL<input value="${esc(AI.base)}" placeholder="${esc(pv[1])}" onchange="aiSet('base',this.value)"></label></details>
+<div class="note">${ic("lock")}<span>${esc(t("ssn"))}</span></div><div class="note">${ic("info")}<span>${esc(t("hst"))}</span></div></div>
+<div class="card"><b>${esc(FN(7))}</b><p class="muted">${esc(t("lgc"))}</p><div class="row" style="margin-top:8px"><input id="cl" placeholder="${esc(t("lgp"))}"><button class="pri" onclick="customLang()">${esc(t("tra"))}</button></div></div>`}
+</script>
+<script>
+/**
+ * Site illustrations drawn with HTML/CSS/SVG (no image files, no network): hero scene and three feature visuals.
+ */
+const LPC = [["#1B59D8", "#EAF1FD"], ["#DC2626", "#FDECEC"], ["#D97706", "#FEF3E2"], ["#059669", "#E3F6EE"], ["#7C3AED", "#F0EAFD"], ["#0891B2", "#E2F5F9"]];
+const lpRow = (i, a, b, cls) => `<div class="lp-mr ${cls || ""}"><span class="ii">${ic(i)}</span><div><b>${a}</b><small>${b}</small></div></div>`;
+function artHero() {
+  return `<div class="lp-art" aria-hidden="true"><i class="lp-orb a"></i><i class="lp-orb b"></i><i class="lp-orb c"></i>
+<div class="lp-fl f1"><span class="ii">${ic("check-circle")}</span><div>${esc(t("u1"))}<small>${esc(FN(1))}</small></div></div>
+<div class="lp-phone"><div class="lp-ph-top"><span class="mark">${ic("plus")}</span>Seeva</div><div class="lp-ph-b"><h4>${esc(t("wl"))}</h4>
+${lpRow("alert-triangle", esc(t("sos")), "112", "al")}${lpRow("clock", "Metformin 500 mg", "08:00")}${lpRow("activity", esc(FN(1)), esc(t("u1")))}${lpRow("droplet", esc(FN(20)), "1250 / 2500 ml")}</div>
+<div class="lp-ph-nav"><span class="on">${ic("home")}</span><span>${ic("message-square")}</span><span>${ic("clock")}</span><span>${ic("sliders")}</span></div></div>
+<div class="lp-fl f2"><span class="ii">${ic("globe")}</span><div>${esc(L.te)} \u00b7 ${esc(L.hi)}<small>${esc(L.ta)} \u00b7 English</small></div></div>
+<div class="lp-fl f3"><span class="ii">${ic("bell")}</span><div>Metformin 500 mg<small>08:00</small></div></div></div>`;
+}
+function artReport() {
+  const r = (n, v, c, w, tag) => `<div><b><span>${n}</span><span class="lp-tag" style="background:${c}22;color:${c}">${tag}</span></b><i style="--w:${w};--c:${c}"></i></div>`, lv = a("lvl");
+  return `<div class="lp-ui"><h5>${esc(FN(4))}</h5><div class="lp-lab">${r(esc(t("hb")), 11.2, "#D97706", "38%", esc(lv[0]))}${r(esc(t("glu")), 92, "#059669", "55%", esc(lv[1]))}${r(esc(t("chol")), 224, "#DC2626", "82%", esc(lv[2]))}</div></div>`;
+}
+function artReminder() {
+  const k = (done, n, tm) => `<div><span class="k${done ? "" : " o"}">${done ? ic("check") : ""}</span>${n}<small>${tm}</small></div>`;
+  return `<div class="lp-ui"><h5>${esc(FN(10))}</h5><div class="lp-rem">${k(1, "Metformin 500 mg", "08:00")}${k(1, "Vitamin D", "13:00")}${k(0, "Amlodipine 5 mg", "20:00")}</div></div>`;
+}
+function artLang() { return `<div class="lp-bub"><span>Hello!</span><span>\u0c28\u0c2e\u0c38\u0c4d\u0c24\u0c47!</span><span>\u0928\u092e\u0938\u094d\u0924\u0947!</span><span>\u0bb5\u0ba3\u0b95\u0bcd\u0b95\u0bae\u0bcd!</span></div>`; }
+</script>
+<script>
+/**
+ * Website pages: home, services, health library, about, help. Each returns HTML for siteShell().
+ */
+const W = k => esc(t("w_" + k));
+const LIB = [[0, "t1", "droplet"], [1, "t2", "activity"], [2, "t3", "shield"], [3, "t4", "heart"], [4, "t9", "sun"], [5, "t5", "heart"], [6, "t6", "shield-check"], [7, "t7", "clock"], [8, "t8", "smile"], [9, "t10", "alert-triangle"], [10, "t11", "pie-chart"], [11, "t12", "droplet"], [12, "t13", "activity"], [13, "t14", "smile"]];
+const libText = i => KB[i][LI[lang]] || KB[i][1];
+const pgHead = (title, sub) => `<section class="lp-pg"><div class="lp-wrap"><div class="lp-crumb"><a onclick="lp('home')">${esc(t("nh"))}</a> / ${title}</div><h1>${title}</h1><p>${sub}</p></div></section>`;
+const spot = (n, vis, rev, btn, tone) => `<section class="lp-sec${rev ? " alt" : ""}"><div class="lp-wrap lp-spot${rev ? " rev" : ""}"><div><span class="lp-eb">${W("n1")}</span><h2 class="lp-h2">${W("sp" + n + "t")}</h2><p class="d">${W("sp" + n + "d")}</p><button class="pri" onclick="heroOpen(${btn})">${W("more")}</button></div><div class="lp-vis" style="background:${tone}">${vis}</div></section>`;
+function pageHome() {
+  const eb = t("w_eb").split(" \u00b7 "), chips = [["fever", "c1"], ["headache", "c2"], ["cough", "c3"], ["stomach pain", "c4"], ["chest pain", "c5"]];
+  const qr = [[10, "clock", "qa2", 0], [3, "map-pin", "qa3", 3], [4, "file-text", "qa4", 2], [8, "alert-triangle", "qa5", 1]];
+  const cats = [[1, "activity"], [8, "alert-triangle"], [10, "clock"], [13, "folder"], [21, "sun"], [7, "globe"]];
+  return `<section class="lp-hero"><div class="lp-wrap lp-hg"><div><h1 class="lp-h1">${W("h")}</h1><p class="lp-sub">${W("s")}</p>
+<div class="lp-btns"><button class="w" onclick="openAuth('up')">${W("cta1")}</button><button class="o" onclick="guest()">${esc(t("gs"))}</button></div>
+<div class="lp-trust">${eb.map(x => `<span>${ic("check")}${esc(x)}</span>`).join("")}</div></div>${artHero()}</div></section>
+<div class="lp-wrap"><div class="lp-sc"><h2>${W("qa1")}</h2><form class="lp-search" onsubmit="heroGo();return false"><input id="hq" placeholder="${W("ph")}" aria-label="${W("ph")}" autocomplete="off"><button class="pri" type="submit">${W("chk")}</button></form>
+<div class="lp-chips">${chips.map(([q, k]) => `<button type="button" onclick="heroGo('${q}')">${W(k)}</button>`).join("")}</div>
+<div class="lp-qr">${qr.map(([n, i, k, c]) => `<button class="lp-qb" onclick="heroOpen(${n})"><span class="ii" style="background:${LPC[c][1]};color:${LPC[c][0]}">${ic(i)}</span>${W(k)}</button>`).join("")}</div></div></div>
+<section class="lp-sec"><div class="lp-wrap"><span class="lp-eb">${W("svc")}</span><h2 class="lp-h2">${W("ft")}</h2><p class="lp-lead">${W("fs")}</p><div class="lp-g3">${cats.map(([n, i], c) => `<div class="lp-svc"><div class="lp-ico" style="background:${LPC[c][1]};color:${LPC[c][0]}">${ic(i)}</div><h3>${esc(t("cg" + c))}</h3><p>${W("d" + c)}</p><button onclick="lp('services')">${W("more")} \u2192</button></div>`).join("")}</div></div></section>
+${spot(1, artReport(), 1, 4, "#E3F6EE")}${spot(2, artReminder(), 0, 10, "#EAF1FD")}${spot(3, artLang(), 1, 7, "#F0EAFD")}
+<section class="lp-band"><div class="lp-wrap lp-stats"><div><b>26</b><span>${W("v1")}</span></div><div><b>4</b><span>${W("v2")}</span></div><div><b>100%</b><span>${W("v3")}</span></div><div><b>0</b><span>${W("v4")}</span></div></div></section>
+<section class="lp-sec"><div class="lp-wrap"><span class="lp-eb">${W("n2")}</span><h2 class="lp-h2">${W("hw")}</h2><p class="lp-lead"></p><div class="lp-steps">${[1, 2, 3].map(n => `<div class="lp-st"><div class="n">${n}</div><h3>${W("h" + n + "t")}</h3><p>${W("h" + n + "d")}</p></div>`).join("")}</div></div></section>
+<section class="lp-sec alt"><div class="lp-wrap"><span class="lp-eb">${W("lib")}</span><h2 class="lp-h2">${W("libs")}</h2><p class="lp-lead"></p><div class="lp-g4">${LIB.slice(0, 4).map(([i, k, ico], n) => `<div class="lp-art2"><div class="lp-at"><div class="lp-ico" style="width:44px;height:44px;margin:0;background:${LPC[n][1]};color:${LPC[n][0]}">${ic(ico)}</div><h3>${W(k)}</h3></div><button onclick="heroTopic('${["diabetes", "blood pressure", "dengue", "anemia"][n]}')">${W("ask")}</button></div>`).join("")}</div><p style="margin-top:24px"><button onclick="lp('library')">${W("all")} \u2192</button></p></div></section>
+<section class="lp-sec"><div class="lp-wrap lp-two"><div><span class="lp-eb">${W("n3")}</span><h2 class="lp-h2">${W("lt")}</h2><p class="lp-lead" style="margin-bottom:0">${W("ld")}</p></div>${langChips()}</div></section>
+${securityBand()}<section class="lp-cta"><div class="lp-wrap"><h2 class="lp-h2">${W("cta")}</h2><button onclick="openAuth('up')">${W("cta1")}</button></div></section>`;
+}
+const langChips = () => `<div class="lp-langs"><span>English</span><span>\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41</span><span>\u0939\u093f\u0928\u094d\u0926\u0940</span><span>\u0ba4\u0bae\u0bbf\u0bb4\u0bcd</span><span class="ai">\u0627\u0644\u0639\u0631\u0628\u064a\u0629</span><span class="ai">Espa\u00f1ol</span><span class="ai">Fran\u00e7ais</span><span class="ai">\u09ac\u09be\u0982\u09b2\u09be</span><span class="ai">Kiswahili</span><span class="ai">\u4e2d\u6587</span><span class="ai">+ AI</span></div>`;
+const securityBand = () => `<section class="lp-dark"><div class="lp-wrap"><h2 class="lp-h2">${W("sct")}</h2><p class="lp-lead"></p><div class="lp-s4">${["sa", "sb", "sc", "sd"].map(k => `<p>${ic("check")}<span>${W(k)}</span></p>`).join("")}</div></div></section>`;
+function pageServices() {
+  return pgHead(W("svc"), W("fs")) + `<section class="lp-sec"><div class="lp-wrap">${CAT.map((c, ci) => `<div class="lp-cat"><div class="lp-cat-h"><div class="lp-ico" style="margin:0;background:${LPC[ci][1]};color:${LPC[ci][0]}">${ic(["activity", "alert-triangle", "clock", "folder", "sun", "globe"][ci])}</div><div><h3>${esc(t("cg" + ci))}</h3><p>${W("d" + ci)}</p></div></div><div class="lp-g3">${c.filter(n => n !== 26).map(n => `<button class="lp-ft" onclick="heroOpen(${n})"><span class="ii" style="background:${LPC[ci][1]};color:${LPC[ci][0]}">${FI(n)}</span><span class="t">${esc(FN(n))}</span>${ic("chevron-right", "go")}</button>`).join("")}</div></div>`).join("")}</div></section>`;
+}
+function pageLibrary() {
+  return pgHead(W("lib"), W("libs")) + `<section class="lp-sec"><div class="lp-wrap"><div class="lp-lf"><input id="lf" oninput="lpFilter(this.value)" placeholder="${W("lsearch")}" aria-label="${W("lsearch")}"></div><div class="lp-g3">${LIB.map(([i, k, ico], n) => `<article class="lp-art2"><div class="lp-at"><div class="lp-ico" style="width:44px;height:44px;margin:0;background:${LPC[n % 6][1]};color:${LPC[n % 6][0]}">${ic(ico)}</div><h3>${W(k)}</h3></div><p>${esc(libText(i))}</p><button onclick="heroTopic('${["diabetes", "blood pressure", "dengue", "anemia", "flu", "pregnancy", "vaccine", "sleep", "stress", "snake", "diet", "water", "exercise", "tooth"][i]}')">${W("ask")}</button></article>`).join("")}</div><p class="muted" style="margin-top:28px;max-width:70ch">${esc(t("disc"))}</p></div></section>`;
+}
+function lpFilter(q) { q = q.trim().toLowerCase(); document.querySelectorAll(".lp-art2").forEach(e => { e.hidden = !!q && !e.textContent.toLowerCase().includes(q); }); }
+function pageAbout() {
+  return pgHead(W("ab"), W("mis")) + `<section class="lp-sec"><div class="lp-wrap"><span class="lp-eb">${W("pt")}</span><h2 class="lp-h2">${W("pt")}</h2><p class="lp-lead"></p><div class="lp-g3">${[["users", 1], ["heart", 2], ["globe", 3]].map(([i, n], c) => `<div class="lp-svc"><div class="lp-ico" style="background:${LPC[c][1]};color:${LPC[c][0]}">${ic(i)}</div><h3>${W("p" + n + "t")}</h3><p>${W("p" + n + "d")}</p></div>`).join("")}</div></div></section>${securityBand()}
+<section class="lp-sec"><div class="lp-wrap lp-two"><div><span class="lp-eb">${W("n3")}</span><h2 class="lp-h2">${W("lt")}</h2><p class="lp-lead" style="margin-bottom:0">${W("ld")}</p></div>${langChips()}</div></section>`;
+}
+function pageHelp() {
+  return pgHead(W("fh"), W("he")) + `<section class="lp-sec"><div class="lp-wrap"><div class="lp-g3" style="margin-bottom:48px"><a class="lp-call" href="tel:112"><span class="ii" style="background:#FDECEC;color:#DC2626">${ic("phone")}</span><div><b>112</b><br><small>${esc(t("cg1"))}</small></div></a><a class="lp-call" href="tel:108"><span class="ii" style="background:#E3F6EE;color:#059669">${ic("phone")}</span><div><b>108</b><br><small>${W("amb")}</small></div></a><button class="lp-call" style="font:inherit;text-align:left;cursor:pointer" onclick="heroOpen(9)"><span class="ii" style="background:#FEF3E2;color:#D97706">${ic("plus-square")}</span><div><b style="font-size:1.3rem">${esc(FN(9))}</b></div></button></div>
+<h2 class="lp-h2">${W("faq")}</h2><div class="lp-faq" style="margin-top:20px">${[1, 2, 3, 4].map(n => `<details><summary>${W("q" + n)}</summary><p>${W("a" + n)}</p></details>`).join("")}</div></div></section>`;
+}
+</script>
+<script>
+/**
+ * Website shell + router. Pages: home, services, library, about, help (hash routing: #home, #services, ...).
+ * guest()/openAuth() hand over to the app; landing=false hides the website.
+ */
+let landing = true, lpPage = "home";
+const LPP = ["home", "services", "library", "about", "help"];
+if (typeof location !== "undefined") { const h = (location.hash || "").slice(1); if (LPP.includes(h)) lpPage = h; }
+function lp(p) { lpPage = p; try { history.replaceState(null, "", "#" + p); } catch (e) {} render(); const a = document.getElementById("auth"); if (a && a.scrollTo) a.scrollTo({ top: 0, behavior: "instant" }); }
+const sc = id => { const e = document.getElementById(id); if (e && e.scrollIntoView) e.scrollIntoView({ behavior: "smooth", block: "start" }); };
+function openAuth(m) { landing = false; authMode = m; render(); }
+function heroGo(q) { const el = $("#hq"), x = (q || (el && el.value) || "").trim(); guest(); go(1); if (x) { const sx = $("#sx"); if (sx) { sx.value = x; symGo(); } } }
+function heroTopic(q) { guest(); go(24); const cx = $("#cx"); if (cx) { cx.value = q; chatGo(); } }
+function heroOpen(n) { guest(); go(n); }
+function siteShell(body) {
+  const nav = [["home", t("nh")], ["services", t("w_svc")], ["library", t("w_lib")], ["about", t("w_ab")], ["help", t("w_fh")]];
+  const langSel = `<select onchange="setLang(this.value)" aria-label="Language">${Object.keys(L).map(k => `<option value="${k}"${k === lang ? " selected" : ""}>${esc(L[k])}</option>`).join("")}</select>`;
+  const btn = (id, label, cls) => `<button class="${cls || ""}${lpPage === id ? " on" : ""}" onclick="lp('${id}')">${esc(label)}</button>`;
+  return `<div class="lp"><a class="lp-skip" href="#" onclick="sc('lp-main');return false">Skip to content</a>
+<div class="lp-util"><div class="lp-wrap"><a href="tel:112">${ic("phone")}${W("ue")}</a>${langSel}</div></div>
+<header class="lp-nav"><div class="lp-wrap lp-nav-in"><div class="logo" onclick="lp('home')"><span class="mark">${ic("plus")}</span><b>Seeva</b></div>
+<nav class="lp-links" aria-label="Main">${nav.map(([id, l]) => btn(id, l)).join("")}</nav>
+<div class="lp-act"><button class="ghost" onclick="openAuth('in')">${esc(t("lg"))}</button><button class="pri" onclick="openAuth('up')">${esc(t("su"))}</button></div></div></header>
+<nav class="lp-mnav" aria-label="Main">${nav.map(([id, l]) => btn(id, l)).join("")}</nav>
+<main id="lp-main">${body}</main>
+<footer class="lp-foot"><div class="lp-wrap"><div class="lp-fg"><div><div class="logo" style="margin-bottom:12px"><span class="mark">${ic("plus")}</span><b>Seeva</b></div><p style="max-width:44ch">${esc(t("disc"))}</p></div>
+<div><h4>${W("fp")}</h4>${nav.slice(0, 4).map(([id, l]) => `<a onclick="lp('${id}')">${esc(l)}</a>`).join("")}</div>
+<div><h4>${W("fh")}</h4><a onclick="lp('help')">${W("faq")}</a><a href="tel:112">${W("fe")}</a><a onclick="openAuth('in')">${esc(t("lg"))}</a></div>
+<div><h4>${W("n4")}</h4><a onclick="lp('about')">${W("sa")}</a></div></div>
+<div class="lp-fb"><span>${W("cr")}</span><span>${W("fe")}</span></div></div></footer></div>`;
+}
+function landingHTML() { const pages = { home: pageHome, services: pageServices, library: pageLibrary, about: pageAbout, help: pageHelp }; return siteShell((pages[lpPage] || pageHome)()); }
+</script>
+<script>
+/**
+ * Authentication: PBKDF2-hashed passwords, encrypted per-user data, lockout, idle logout, login/sign-up UI.
+ */
+let authMode="in",authBusy=false,idleT=0,keep={};const MAXF=5,IDLE=15*60*1000;
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n)),eq=(a,b)=>{if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
+const nid=s=>{s=String(s).trim().toLowerCase();return /^[+\d][\d\s-]+$/.test(s)?s.replace(/[\s-]/g,""):s};
+async function kdf(pw,salt,bits){const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits","deriveKey"]),p={name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"};return bits?new Uint8Array(await crypto.subtle.deriveBits(p,m,256)):crypto.subtle.deriveKey(p,m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function persist(){if(!DK||!UK||UK==="guest")return;try{const iv=rnd(12),c=await crypto.subtle.encrypt({name:"AES-GCM",iv},DK,new TextEncoder().encode(JSON.stringify(S)));ss("seeva_u_"+UK,{i:b64(iv),c:b64(new Uint8Array(c))})}catch(e){}}
+function idleReset(){clearTimeout(idleT);if(UK)idleT=setTimeout(()=>{logout().then(()=>toast(t("idle")))},IDLE)}
+["click","keydown","touchstart"].forEach(ev=>addEventListener(ev,idleReset,{passive:true}));
+function pwMeter(v){const s=(v.length>=8)+(v.length>=12)+(/[a-z]/.test(v)&&/[A-Z]/.test(v))+/\d/.test(v)+/[^A-Za-z0-9]/.test(v),b=$("#pwm");if(b)b.style.width=s*20+"%",b.style.background=s<3?"var(--dg)":s<4?"var(--ac)":"var(--pr)"}
+function pwShow(){const i=$("#ap"),on=i.type==="password";i.type=on?"text":"password";if($("#ac"))$("#ac").type=i.type;$("#pws").textContent=t(on?"hid":"shw")}
+function authUI(){$("#out").hidden=!UK;{const o=$("#out");o.innerHTML=ic("log-out");o.title=t("out");o.setAttribute&&o.setAttribute("aria-label",t("out"))}const e=$("#auth");e.hidden=!!UK;if(UK)return;if(landing){e.className="auth site";e.innerHTML=landingHTML();return}e.className="auth";
+ ["ai","an"].forEach(k=>{const x=$("#"+k);if(x)keep[k]=x.value});const up=authMode==="up";
+ e.innerHTML=`<div class="aside"><div class="logo"><span class="mark">${ic("plus")}</span><b>Seeva</b></div><div><h2>${esc(t("tag"))}</h2><p>${ic("check")}<span>${esc(t("av1"))}</span></p><p>${ic("check")}<span>${esc(t("av2"))}</span></p><p>${ic("check")}<span>${esc(t("av3"))}</span></p></div><small style="color:rgba(255,255,255,.6)">${esc(t("disc"))}</small></div>
+<div class="formwrap"><form class="ac" onsubmit="authGo(event)" novalidate><button type="button" class="ghost" onclick="landing=true;render()">${ic("arrow-left")}${esc(t("w_back2"))}</button><div class="mobile-logo"><span class="mark">${ic("plus")}</span><b style="font-size:1.2rem">Seeva</b></div>
+<h1>${esc(up?t("su"):t("lg"))}</h1><p class="muted">${esc(t("tag"))}</p>
+<div class="seg" role="tablist"><button type="button" role="tab" aria-selected="${!up}" class="${up?"":"pri"}" onclick="authMode='in';render()">${esc(t("lg"))}</button><button type="button" role="tab" aria-selected="${up}" class="${up?"pri":""}" onclick="authMode='up';render()">${esc(t("su"))}</button></div>
+${up?`<label for="an">${esc(t("nm"))}</label><input id="an" autocomplete="name" maxlength="60" required>`:""}
+<label for="ai">${esc(t("id"))}</label><input id="ai" autocomplete="username" inputmode="email" maxlength="120" required>
+<label for="ap">${esc(t("pw"))}</label><div class="pw"><input id="ap" type="password" autocomplete="${up?"new-password":"current-password"}" maxlength="128" required${up?` oninput="pwMeter(this.value)"`:""}><button type="button" id="pws" onclick="pwShow()">${esc(t("shw"))}</button></div>
+${up?`<div class="bar" aria-hidden="true"><i id="pwm" style="width:0"></i></div><small>${esc(t("pwr"))}</small><label for="ac">${esc(t("cp"))}</label><input id="ac" type="password" autocomplete="new-password" maxlength="128" required>`:""}
+<p id="aerr" class="aerr" role="alert" aria-live="polite"></p>
+<button class="pri" id="asb" type="submit">${esc(up?t("su"):t("lg"))}</button>
+<button type="button" onclick="guest()">${esc(t("gs"))}</button><small>${esc(t("gnote"))}</small>
+<label for="alg" style="margin-top:18px">Language</label><select id="alg" onchange="setLang(this.value)">${Object.keys(L).map(k=>`<option value="${k}"${k===lang?" selected":""}>${esc(L[k])}</option>`).join("")}</select>
+<p class="muted priv">${ic("lock")}<span>${esc(t("priv"))}</span></p></form></div>`;
+ if(keep.ai)$("#ai").value=keep.ai;if(up&&keep.an)$("#an").value=keep.an}
+function authFail(k,n){const m=t(k).replace("{n}",n||"");$("#aerr").textContent=m;authBusy=false;$("#asb").disabled=false;return false}
+async function authGo(ev){if(ev)ev.preventDefault();if(authBusy)return;authBusy=true;$("#asb").disabled=true;$("#aerr").textContent="";
+ const id=nid($("#ai").value),pw=$("#ap").value,U=sg("seeva_users",{}),F=sg("seeva_fail",{}),f=F[id]||{n:0,u:0},now=Date.now();
+ try{
+ if(f.u>now)return authFail("lockm",Math.ceil((f.u-now)/1000));
+ if(!/^([^\s@]+@[^\s@]+\.[^\s@]{2,}|\+?\d{8,15})$/.test(id)||pw.length>128)return authFail("bad");
+ if(authMode==="up"){const nm=$("#an").value.trim().slice(0,60);
+  if(!nm)return authFail("bad");if(!(pw.length>=8&&/[A-Za-z]/.test(pw)&&/\d/.test(pw)))return authFail("pwr");if(pw!==$("#ac").value)return authFail("pwm");if(U[id])return authFail("ex");
+  const s1=rnd(16),s2=rnd(16);U[id]={n:nm,s:b64(s1),h:b64(await kdf(pw,s1,1)),d:b64(s2)};ss("seeva_users",U);DK=await kdf(pw,s2);S=D0();UK=id;await persist()}
+ else{const u=U[id];let ok=false;
+  if(!u)await kdf(pw,rnd(16),1);else if(u.s)ok=eq(b64(await kdf(pw,ub(u.s),1)),u.h);else ok=eq(String(u.h),hp(pw));
+  if(!ok){f.n++;if(f.n>=MAXF)f.u=now+Math.min(900,30*2**(f.n-MAXF))*1000;F[id]=f;ss("seeva_fail",F);return authFail("bad2")}
+  delete F[id];ss("seeva_fail",F);
+  if(!u.s){const s1=rnd(16),s2=rnd(16);u.s=b64(s1);u.h=b64(await kdf(pw,s1,1));u.d=b64(s2);ss("seeva_users",U)}
+  DK=await kdf(pw,ub(u.d));const raw=sg("seeva_u_"+id,null);let d={};
+  if(raw&&raw.c){try{d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(raw.i)},DK,ub(raw.c))))}catch(e){DK=null;return authFail("bad2")}}else if(raw)d=raw;
+  S=Object.assign(D0(),d);UK=id;await persist()}
+ $("#ap").value="";cur=0;CH=[];authBusy=false;idleReset();render();toast(t("wl")+", "+U[id].n)
+ }catch(e){return authFail("bad")}}
+function guest(){UK="guest";DK=null;S=D0();cur=0;CH=[];idleReset();render()}
+async function logout(){landing=true;clearTimeout(idleT);if(UK&&UK!=="guest")await persist();DK=null;UK="";S=D0();AI.key="";try{sessionStorage.removeItem("seeva_k")}catch(e){}cur=0;CH=[];keep={};render()}
+try{localStorage.removeItem("seeva_session")}catch(e){}
+</script>
+<script>
+/**
+ * Boot: first render and the reminder scheduler.
+ */
+render();tick();setInterval(tick,10000);
+</script>
+</body></html>
